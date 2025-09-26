@@ -4,18 +4,18 @@ using UnityEngine;
 
 public class Hero : MonoBehaviour
 {
-    public int dame; 
+    public int dame;
     public int armor;
     public float moveSpeed;
     public float maxHeal;
     public float currentHeal;
-    public int timerespawn; 
+    public int timerespawn;
     private Transform slider;
     public float coldown;
 
-    public GameObject target = null; 
+    public GameObject target = null;
     private Animator _anim;
-    public Vector3 positionFlag { get; set; } 
+    public Vector3 positionFlag { get; set; }
     public List<GameObject> ListEnemy = new List<GameObject>();
     public GameObject _click;
     public float radius;
@@ -24,7 +24,7 @@ public class Hero : MonoBehaviour
     public bool isAttacking = false;
     public bool allowMove = true;
     private float timeregend = 0;
-    public bool MustReturn = false; 
+    public bool MustReturn = false;
     private EnemyController _enemycode;
     private bool waclick = false;
     private GameObject click = null;
@@ -51,7 +51,7 @@ public class Hero : MonoBehaviour
         slider = transform.Find("HealBar").transform.Find("slider");
         _anim = GetComponent<Animator>();
     }
-    private void Regend() 
+    private void Regend()
     {
         timeregend += Time.deltaTime;
         if (timeregend >= 3)
@@ -69,7 +69,7 @@ public class Hero : MonoBehaviour
             }
         }
     }
-    void UpdateTarget() 
+    void UpdateTarget()
     {
         if (target == null || allowMove == true) MustReturn = false;
         if (allowMove == false) return;
@@ -82,17 +82,17 @@ public class Hero : MonoBehaviour
                 _enemycode = enemy.GetComponent<EnemyController>();
             }
             if (enemy == null) return;
-            float range = Vector2.Distance(transform.position, enemy.transform.position); 
+            float range = Vector2.Distance(transform.position, enemy.transform.position);
             if (range <= radius && _enemycode.currentHeal > 0)
             {
-                if (!ListEnemy.Contains(enemy) && enemy != null) { ListEnemy.Add(enemy); } 
+                if (!ListEnemy.Contains(enemy) && enemy != null) { ListEnemy.Add(enemy); }
 
             }
-            else 
+            else
                 ListEnemy.Remove(enemy);
         }
         RemoveNull();
-      
+
         foreach (GameObject enemy in ListEnemy)
         {
             if (enemy == null) return;
@@ -104,7 +104,7 @@ public class Hero : MonoBehaviour
             }
         }
         if (MustReturn == true) return;
-  
+
         if (ListEnemy.Count == 1)
         {
             isAttacking = false;
@@ -128,10 +128,8 @@ public class Hero : MonoBehaviour
             RemoveNull();
             for (int i = 0; i <= 1; i++)
             {
-
                 if (CheckEnemyToFight4Ever(this, ListEnemy[i]) == true)
                 {
-                    print("da chon duoc Enemy o vong for thu" + i);
                     SetTarget(ListEnemy[i]);
                     MustReturn = true;
                     break;
@@ -160,8 +158,7 @@ public class Hero : MonoBehaviour
             if (ListEnemy[0] == null || ListEnemy[1] == null || ListEnemy[2] == null) return;
             foreach (GameObject enemy in ListEnemy)
             {
-                // RemoveNull();
-                if (CheckEnemyToFight4Ever(this, enemy)) 
+                if (CheckEnemyToFight4Ever(this, enemy))
                 {
                     SetTarget(enemy);
                     MustReturn = true;
@@ -171,7 +168,6 @@ public class Hero : MonoBehaviour
             if (MustReturn == true) return;
             foreach (GameObject enemy in ListEnemy)
             {
-                // RemoveNull();
                 if (!CheckEnemyToFight4Ever(this, enemy) && enemy.GetComponent<EnemyController>()._KnightToFight == null)
                 {
                     if (MustReturn == true) return;
@@ -192,30 +188,30 @@ public class Hero : MonoBehaviour
     {
         if (isDead == true) return;
         if (target == null || allowMove == true) MustReturn = false;
-        if (allowMove == false|| MustReturn==true) return;
+        if (allowMove == false || MustReturn == true) return;
         GameObject[] enemies = GameObject.FindGameObjectsWithTag("Enemy");
         GameObject[] flies = GameObject.FindGameObjectsWithTag("Fly");
         foreach (GameObject enemy in enemies)
         {
             if (enemy == null) return;
-            float range = Vector2.Distance(transform.position, enemy.transform.position); 
+            float range = Vector2.Distance(transform.position, enemy.transform.position);
             if (range <= radius)
             {
                 if (!ListEnemy.Contains(enemy) && enemy != null) { ListEnemy.Add(enemy); }
             }
-            else 
+            else
                 ListEnemy.Remove(enemy);
         }
         foreach (GameObject enemy in flies)
         {
             if (enemy == null) return;
-            float range = Vector2.Distance(transform.position, enemy.transform.position); 
+            float range = Vector2.Distance(transform.position, enemy.transform.position);
             if (range <= radius)
             {
                 if (!ListEnemy.Contains(enemy) && enemy != null)
-                { ListEnemy.Add(enemy); } 
+                { ListEnemy.Add(enemy); }
             }
-            else 
+            else
                 ListEnemy.Remove(enemy);
         }
         RemoveNull();
@@ -224,7 +220,7 @@ public class Hero : MonoBehaviour
             target = ListEnemy[0];
         }
     }
-    private void SetTarget(GameObject enemy) 
+    private void SetTarget(GameObject enemy)
     {
         target = enemy;
         _target = target.GetComponent<EnemyController>();
@@ -232,7 +228,7 @@ public class Hero : MonoBehaviour
     private bool CheckEnemyToFight4Ever(Hero knight, GameObject enemy)
     {
         GameObject KnightToFight = enemy.GetComponent<EnemyController>()._KnightToFight;
-        if (KnightToFight == knight.gameObject) 
+        if (KnightToFight == knight.gameObject)
         {
             return true;
         }
@@ -249,7 +245,7 @@ public class Hero : MonoBehaviour
         isShooting = false;
         _anim.SetInteger("Change", 0);
     }
-    public void CheckFlipWith(GameObject enemy) 
+    public void CheckFlipWith(GameObject enemy)
     {
         if (transform.position.x <= enemy.transform.position.x)
         {
@@ -270,22 +266,30 @@ public class Hero : MonoBehaviour
     }
     void Update()
     {
-        if (Manager.isFinishing == true) { _anim.enabled = false; return; }
-        // đặt layer theo vị trí tọa độ Y
+        if (Manager.isFinishing == true) 
+        {
+            _anim.enabled = false;
+            return; 
+        }
         int layer = Mathf.Clamp(Mathf.Abs(50 - Mathf.RoundToInt((transform.position.y - 1) * 20)), 1, 150);
         _sprite.sortingOrder = layer;
 
-        if (isDead) return;
-        if (waclick == true && Input.GetMouseButtonUp(0)) 
+        if (isDead)
+        {
+            return;
+        }
+        if (waclick == true && Input.GetMouseButtonUp(0))
         {
             waclick = false;
             if (click == null)
+            {
                 click = Instantiate(_click) as GameObject;
+            }              
         }
-        if (target == null) 
+        if (target == null)
         {
             isAttacking = false;
-            if (gameObject.transform.position == positionFlag) 
+            if (gameObject.transform.position == positionFlag)
             {
                 if (!isAttacking)
                 {
@@ -317,9 +321,9 @@ public class Hero : MonoBehaviour
                 _anim.SetInteger("Change", 1);
             }
         }
-        else 
+        else
         {
-            if (gameObject.transform.position == positionFlag) 
+            if (gameObject.transform.position == positionFlag)
             {
                 allowMove = true;
             }
@@ -350,7 +354,7 @@ public class Hero : MonoBehaviour
 
             if (!isRange)
             {
-                if (Vector2.Distance(transform.position, target.transform.position) > 1f) 
+                if (Vector2.Distance(transform.position, target.transform.position) > 1f)
                 {
                     target = null;
                     return;
@@ -358,14 +362,14 @@ public class Hero : MonoBehaviour
             }
             else
             {
-                if (Vector2.Distance(transform.position, target.transform.position) > 1.2f) 
+                if (Vector2.Distance(transform.position, target.transform.position) > 1.2f)
                 {
                     target = null;
                     return;
                 }
             }
             CheckFlipWith(target);
-                                  
+
             float distance = Vector2.Distance(transform.position, target.transform.position);
             if (isRange && distance > 0.3f)
             {
@@ -395,7 +399,7 @@ public class Hero : MonoBehaviour
             }
             if (transform.localScale.x == 1)
             {
-                if (transform.position != target.transform.position + new Vector3(-0.2f, 0, 0) && allowMove) 
+                if (transform.position != target.transform.position + new Vector3(-0.2f, 0, 0) && allowMove)
                 {
                     transform.position = Vector2.MoveTowards(transform.position, target.transform.position + new Vector3(-0.2f, 0, 0), Time.deltaTime * moveSpeed);
                     _anim.SetInteger("Change", 1);
@@ -450,53 +454,12 @@ public class Hero : MonoBehaviour
             _anim.SetInteger("Change", 2);
 
     }
-    private void InstanceArrow()
-    {
-        SoundTower._instance.ShootArrow();
-        GameObject arrow = Instantiate(Resources.Load("Archer/Arrow"), Pos_arrow.position, Quaternion.identity) as GameObject;
-        Parabol _arrow = arrow.GetComponent<Parabol>();
-        if (target != null)
-        {
-            _arrow.target = target;
-            _arrow.Dame = dame;
-        }
-    }
-    private void InstacnceGreenArrow()
-    {
-        SoundTower._instance.ShootArrow();
-        GameObject arrow = Instantiate(Resources.Load("Archer/GreenArrow"), Pos_arrow.position, Quaternion.identity) as GameObject;
-        Parabol _arrow = arrow.GetComponent<Parabol>();
-        if (target != null)
-        {
-            _arrow.target = target;
-            _arrow.Dame = dame;
-        }
-        else
-        {
-            Destroy(arrow);
-        }
-        if (ListEnemy.Count > 2)
-        {
-            GameObject arrow2 = Instantiate(Resources.Load("Archer/GreenArrow"), Pos_arrow.position, Quaternion.identity) as GameObject;
-            Parabol _arrow2 = arrow2.GetComponent<Parabol>();
-            if(ListEnemy[1] != null)
-            {
-                _arrow2.target = ListEnemy[1];
-                _arrow2.Dame = dame;
-            }
-            else
-            {
-                Destroy(arrow2);
-            }
-
-        }
-    }
-    private void AttackEnemy() 
+    private void AttackEnemy()
     {
         if (isAttacking == false)
         {
             _anim.StopRecording();
-            SoundTower._instance.KnightFight();
+            SoundTower.instance.KnightFight();
             isAttacking = true;
             Invoke("setISAttackingfalse", coldown);
             if (_target.StartAttack == false)
@@ -504,7 +467,7 @@ public class Hero : MonoBehaviour
                 _target.StartAttack = true;
             }
             int _random = Random.Range(0, 11);
-            if (_random == 9) 
+            if (_random == 9)
             {
                 if (currentHeal < maxHeal)
                 {
@@ -514,14 +477,14 @@ public class Hero : MonoBehaviour
                     slider.transform.localScale = new Vector3((1 / maxHeal) * currentHeal, transform.localScale.y, transform.localScale.z);
                 }
             }
-            else if (_random == 4 || _random == 5 || _random == 6) 
+            else if (_random == 4 || _random == 5 || _random == 6)
             {
                 if (!isRange)
                     _anim.SetInteger("Change", 2);
                 else
                     _anim.SetInteger("Change", 3);
             }
-            else 
+            else
             {
                 _anim.SetInteger("Change", 3);
             }
@@ -539,14 +502,14 @@ public class Hero : MonoBehaviour
             }
         }
     }
-    public void TakeDame(int _dame) 
+    public void TakeDame(int _dame)
     {
         if (currentHeal > 0)
         {
             if (!isRange)
             {
                 int _ran = Random.Range(0, 10);
-                if (_ran != 5) 
+                if (_ran != 5)
                 {
                     int trueDame = _dame - armor;
                     currentHeal -= trueDame;
@@ -575,7 +538,7 @@ public class Hero : MonoBehaviour
         else
             Die();
     }
-    private void RegendHeal() 
+    private void RegendHeal()
     {
         timeregend += Time.deltaTime;
         if (timeregend >= 3)
@@ -593,15 +556,15 @@ public class Hero : MonoBehaviour
             }
         }
     }
-    private void Die() 
+    private void Die()
     {
         if (isDead == true) return;
         _anim.SetInteger("Change", 6);
         isDead = true;
-        SpawnLevel._instace.InstanceHero(timerespawn);
+        SpawnLevel.instance.InstanceHero(timerespawn);
         Destroy(gameObject, 1f);
     }
-    private void RemoveNull() 
+    private void RemoveNull()
     {
         for (int i = 0; i < ListEnemy.Count; i++)
         {
@@ -612,10 +575,10 @@ public class Hero : MonoBehaviour
     private void OnMouseDown()
     {
         _canvas.enabled = true;
-        if(!isRange)
-        _canvas.transform.GetChild(4).gameObject.SetActive(true);
+        if (!isRange)
+            _canvas.transform.GetChild(4).gameObject.SetActive(true);
         else
             _canvas.transform.GetChild(5).gameObject.SetActive(true);
         waclick = true;
-    }   
+    }
 }

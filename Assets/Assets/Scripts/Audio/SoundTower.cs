@@ -2,82 +2,85 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class SoundTower : MonoBehaviour {
-
+public class SoundTower : MonoBehaviour
+{
     [Header("Mage Tower")]
-    public AudioClip[] Mage;
-    public AudioClip ball,Laze;
+    public AudioClip[] mage;
+    public AudioClip ball;
+     public AudioClip laze;
     [Header("Cannon Tower")]
     public AudioClip[] Cannon;
-    public AudioClip shoot, bum;
+    public AudioClip shoot;
+    public AudioClip bum;
     public AudioClip lighting;
     [Header("Archer Tower")]
-    public AudioClip[] Archer;
-    public AudioClip [] Arrow;
+    public AudioClip[] archer;
+    public AudioClip[] arrow;
     [Header("Barrack Tower")]
-    public AudioClip[] Barrack;
-    public AudioClip  [] attack ;
+    public AudioClip[] barrack;
+    public AudioClip[] attack ;
     public AudioClip opengate;
     [Header("Solider")]
     public AudioClip[] soliders;
-
-    public AudioClip sell, upgrade,click;
+    public AudioClip sell;
+    public AudioClip upgrade;
+    public AudioClip click;
 
     public AudioClip build;
     private int a=0, b=0, c=0, m=0,s=0;
 
-    public static SoundTower _instance;
-    private  AudioSource _audio;
+    public static SoundTower instance;
+    private  AudioSource audioTower;
     public static bool state=true;
     void Awake()
     {
-        if (_instance == null)
-            _instance = this;
+        if (instance == null)
+            instance = this;
     }
 	void Start ()
     {
         DontDestroyOnLoad(this.gameObject);
-        _audio = GetComponent<AudioSource>();
+        audioTower = GetComponent<AudioSource>();
         if (state == true)
         {
-            _audio.mute = false;
+            audioTower.mute = false;
         }
         else
         {
-            _audio.mute = true;
+            audioTower.mute = true;
         }
 	}
 
     public void MageTower()
     {
-        _audio.PlayOneShot(Mage[m]);
+        audioTower.PlayOneShot(mage[m]);
         m++;
-        if(m>= Mage.Length)
+        if(m>= mage.Length)
         {
             m = 0;
         }
     }
     public void ArcherTower()
     {
-        _audio.PlayOneShot(Archer[a]);
+        audioTower.PlayOneShot(archer[a]);
         a++;
-        if (a >= Archer.Length)
+        if (a >= archer.Length)
         {
             a = 0;
         }
     }
     public void BarrackTower()
     {
-        _audio.PlayOneShot(Barrack[b]);
+        audioTower.PlayOneShot(barrack[b]);
         b++;
-        if (b >= Barrack.Length)
+        if (b >= barrack.Length)
         {
             b = 0;
         }
     }
     public void CannonTower()
     {
-        _audio.PlayOneShot(Cannon[c]);
+        audioTower.PlayOneShot(Cannon[c]);
         c++;
         if (c >= Cannon.Length)
         {
@@ -86,7 +89,7 @@ public class SoundTower : MonoBehaviour {
     }
     public void SoliderSpawn()
     {
-        _audio.PlayOneShot(soliders[s]);
+        audioTower.PlayOneShot(soliders[s]);
         s++;
         if (s >= soliders.Length)
         {
@@ -95,62 +98,62 @@ public class SoundTower : MonoBehaviour {
     }
     public void KnightFight()
     {
-        _audio.PlayOneShot(attack[Random.Range(0,attack.Length)]);
+        audioTower.PlayOneShot(attack[Random.Range(0,attack.Length)]);
     }
     public void ShootArrow()
     {
-        _audio.PlayOneShot(Arrow[Random.Range(0, Arrow.Length)]);
+        audioTower.PlayOneShot(arrow[Random.Range(0, arrow.Length)]);
     }
     public void Cannon_Fire()
     {
-        _audio.PlayOneShot(shoot);
+        audioTower.PlayOneShot(shoot);
     }
     public void CannonExplosion()
     {
-        _audio.PlayOneShot(bum);
+        audioTower.PlayOneShot(bum);
     }
     public void Light()
     {
-        _audio.PlayOneShot(lighting);
+        audioTower.PlayOneShot(lighting);
     }
     public void OpenGate()
     {
-        _audio.PlayOneShot(opengate);
+        audioTower.PlayOneShot(opengate);
     }
     public void Sell()
     {
-        _audio.PlayOneShot(sell);
+        audioTower.PlayOneShot(sell);
     }
     public void Upgrade()
     {
-        _audio.PlayOneShot(upgrade);
+        audioTower.PlayOneShot(upgrade);
     }
     public void MageBall()
     {
-        _audio.PlayOneShot(ball);
+        audioTower.PlayOneShot(ball);
     }
     public void MageLaze()
     {
-        _audio.PlayOneShot(Laze);
+        audioTower.PlayOneShot(laze);
     }
     public void Build()
     {
-        _audio.PlayOneShot(build);
+        audioTower.PlayOneShot(build);
     }
     public void Click()
     {
-        _audio.PlayOneShot(click);
+        audioTower.PlayOneShot(click);
     }
     public void SetSound(bool boo)
     {
         if (boo == true)
         {
-            _audio.mute = false;
+            audioTower.mute = false;
             state = true;
         }
         else
         {
-            _audio.mute = true;
+            audioTower.mute = true;
             state = false;
         }
     }

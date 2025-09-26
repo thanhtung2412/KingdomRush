@@ -45,8 +45,8 @@ public class SoundManager : MonoBehaviour
     public void SetSoundOn()
     {
         GetComponent<Image>().sprite = yellow;
-        SoundTower._instance.SetSound(true);
-        Sound_Enemy._instance.SetSound(true);
+        SoundTower.instance.SetSound(true);
+        SoundEnemy.instance.SetSound(true);
         SoundManager[] sounds = FindObjectsOfType<SoundManager>();
         foreach(SoundManager s in sounds)
         {
@@ -63,8 +63,8 @@ public class SoundManager : MonoBehaviour
     public void SetSoundOff()
     {
         GetComponent<Image>().sprite = yellow;
-        SoundTower._instance.SetSound(false);
-        Sound_Enemy._instance.SetSound(false);
+        SoundTower.instance.SetSound(false);
+        SoundEnemy.instance.SetSound(false);
         SoundManager[] sounds = FindObjectsOfType<SoundManager>();
         foreach (SoundManager s in sounds)
         {

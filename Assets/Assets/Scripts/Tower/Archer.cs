@@ -1,69 +1,79 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-
 public class Archer : MonoBehaviour
 {
-
     [HideInInspector]
-    public GameObject CurrentZone, NextZone;// game obj tầm đánh hiện tại và tiếp theo
-    public int Archer_Index, next_index;// chỉ số level hiện tại và tiếp theo của nhà Archer
+    public GameObject currentZone, nextZone;
+    public int archerIndex, nextIndex;
     [HideInInspector]
-    public List<GameObject> enemies = new List<GameObject>();// Danh Sách Enemy trong tầm đánh
-    public GameObject target; // mục tiêu được chọn tấn công
-    public float coldown;// thời gian coldowwn khi bắn tên
-    public int Dame;// dame của nhà tên
-    private float searchvalue = 0.5f;
-    [Header("Vi tri sinh ra mui ten phia duoi")]
-    public Transform pos1_down, pos2_down; // vị trí sinh ra mũi tên của 2 lính
-    [Header("Vi tri sinh ra mui ten phia tren")]
-    public Transform pos1_up, pos2_up; // vị trí sinh ra mũi tên của 2 lính
-    private Animator Solider_Anim1, Solider_Anim2; // Animation của 2 lính 
-    private GameObject Interface = null; // obj giao diện upgrade
-    public bool isShooting = false;// nhà đang trong trạng thái bắn hay không
-    //-----------GUN---------------------
-    public bool isGun; // Xác định xem Archer này nó phải là Archer súng ko
-    //-------------UI Interface----------------
-    private Canvas _canvas;
-    private Text Speedtext, dametext, rangetext;
+    public List<GameObject> enemies = new List<GameObject>();
+    public GameObject target;
+    public float coolDown;
+    public int dame;
+    private float value = 0.5f;
 
-    private SpriteRenderer _sprite;
+    public Transform posDown1;
+
+    public Transform posDown2;
+
+    public Transform posUp1;
+
+    public Transform posUp2;
+
+    [SerializeField] private Transform solider1;
+
+    [SerializeField] private Transform solider2;
+
+    [SerializeField] private Animator soliderAnim1;
+
+    [SerializeField] private Animator solideAnim2;
+
+    private GameObject archerInterface = null;
+
+    public bool isShooting = false;
+
+    public bool isGun;
+
+    private Canvas canvas;
+
+    private GameObject archerUi;
+
+    private TextMeshProUGUI speedText, dametext, rangeText;
+
+    private SpriteRenderer sprite;
     void Start()
     {
-        Upgrade_property();// Kiểm tra thông tin Update ở panel select
-        #region UI Infomation
-        _canvas = GameObject.Find("Canvas_Info").GetComponent<Canvas>();
-        dametext = _canvas.transform.GetChild(0).GetChild(0).GetChild(0).GetChild(0).GetComponent<Text>();
-        Speedtext = _canvas.transform.GetChild(0).GetChild(0).GetChild(1).GetChild(0).GetComponent<Text>();
-        rangetext = _canvas.transform.GetChild(0).GetChild(0).GetChild(2).GetChild(0).GetComponent<Text>();
-        #endregion
-        next_index = Archer_Index + 1;
-        #region Load Zone
-        CurrentZone = Instantiate(Resources.Load("Archer/Zone" + Archer_Index)) as GameObject;
-        CurrentZone.transform.parent = transform;
-        CurrentZone.transform.position = new Vector3(transform.position.x, transform.position.y, 1f);
-        CurrentZone.GetComponent<SpriteRenderer>().color = Color.blue;
-        CurrentZone.SetActive(false);
-        if (Resources.Load("Archer/Zone" + next_index) != null)
+        UpgradeArcher();
+        canvas = CanvasInfoTower.instance.gameObject.GetComponent<Canvas>();
+        archerUi = CanvasInfoTower.instance.archerUi;
+        dametext = CanvasInfoTower.instance.dameArcherTxt;
+        speedText = CanvasInfoTower.instance.speedArcherTxt;
+        rangeText = CanvasInfoTower.instance.rangeArcherTxt;
+        nextIndex = archerIndex + 1;
+
+        currentZone = Instantiate(Resources.Load("Archer/Zone" + archerIndex)) as GameObject;
+        currentZone.transform.parent = transform;
+        currentZone.transform.position = new Vector3(transform.position.x, transform.position.y, 1f);
+        currentZone.GetComponent<SpriteRenderer>().color = Color.blue;
+        currentZone.SetActive(false);
+        if (Resources.Load("Archer/Zone" + nextIndex) != null)
         {
-            NextZone = Instantiate(Resources.Load("Archer/Zone" + next_index)) as GameObject;
-            NextZone.transform.parent = transform;
-            NextZone.transform.position = new Vector3(transform.position.x, transform.position.y, 1f);
-            NextZone.SetActive(false);
+            nextZone = Instantiate(Resources.Load("Archer/Zone" + nextIndex)) as GameObject;
+            nextZone.transform.parent = transform;
+            nextZone.transform.position = new Vector3(transform.position.x, transform.position.y, 1f);
+            nextZone.SetActive(false);
         }
-        #endregion
-        Solider_Anim1 = transform.Find("Solider").transform.GetComponent<Animator>();
-        Solider_Anim2 = transform.Find("Solider2").transform.GetComponent<Animator>();
-        //Show UI Infomation len neu UI_infomation duoc bat san
-        if (_canvas.enabled == true)
-            EnableUI_Infomation();
-        SoundTower._instance.ArcherTower();
-        _sprite = GetComponent<SpriteRenderer>();
+        if (canvas.enabled == true)
+            EnableUiInfo();
+        SoundTower.instance.ArcherTower();
+        sprite = GetComponent<SpriteRenderer>();
         int layer = Mathf.Clamp(Mathf.Abs(50 - Mathf.RoundToInt((transform.position.y - 1) * 15)), 1, 150);
-        _sprite.sortingOrder = layer;
+        sprite.sortingOrder = layer;
     }
-    private void Upgrade_property()
+    private void UpgradeArcher()
     {
         if (PlayerPrefs.GetInt("Archerupgrade2") == 1)
         {
@@ -72,7 +82,7 @@ public class Archer : MonoBehaviour
         }
         if (PlayerPrefs.GetInt("Archerupgrade3") == 1)
         {
-            Dame += 2;
+            dame += 2;
         }
         if (PlayerPrefs.GetInt("Archerupgrade4") == 1)
         {
@@ -81,75 +91,73 @@ public class Archer : MonoBehaviour
         }
         if (PlayerPrefs.GetInt("Archerupgrade5") == 1)
         {
-            Dame += 2;
+            dame += 2;
         }
-    }// Kiểm tra thông tin Update ở panel select
+    }
     void OnMouseDown()
     {
-        SoundTower._instance.Click();
-        if (Archer_Index < 3)
+        SoundTower.instance.Click();
+        if (archerIndex < 3)
         {
-			if (Interface == null) // nếu chưa có obj Upgrade thì sinh ra nó và bật UI
+            if (archerInterface == null)
             {
-                Interface = Instantiate(Resources.Load("Interface/ArcherInterface" + Archer_Index), transform.position, Quaternion.identity) as GameObject;
-                Interface.transform.parent = this.transform;
-                CurrentZone.SetActive(true);
-                EnableUI_Infomation();
+                archerInterface = Instantiate(Resources.Load("Interface/ArcherInterface" + archerIndex), transform.position, Quaternion.identity) as GameObject;
+                archerInterface.transform.parent = this.transform;
+                currentZone.SetActive(true);
+                EnableUiInfo();
             }
-			else // ngược lại hủy obj upgrade và tắt UI
+            else
             {
-                CurrentZone.SetActive(false);
-                Destroy(Interface, 0.2f);
-                _canvas.enabled = false;
-                _canvas.transform.GetChild(0).gameObject.SetActive(false);
+                currentZone.SetActive(false);
+                Destroy(archerInterface, 0.2f);
+                canvas.enabled = false;
+                archerUi.SetActive(false);
             }
         }
         else
         {
-            if (Interface == null)
+            if (archerInterface == null)
             {
-                Interface = Instantiate(Resources.Load("Interface/ArcherInterface" + Archer_Index), transform.position, Quaternion.identity) as GameObject;
-                Interface.transform.parent = this.transform;
-                // Bat UI Info len
-                EnableUI_Infomation();
+                archerInterface = Instantiate(Resources.Load("Interface/ArcherInterface" + archerIndex), transform.position, Quaternion.identity) as GameObject;
+                archerInterface.transform.parent = this.transform;
+                EnableUiInfo();
             }
             else
             {
-                CurrentZone.SetActive(false);
-                if (Interface.activeSelf == false)
+                currentZone.SetActive(false);
+                if (archerInterface.activeSelf == false)
                 {
-                    Interface.SetActive(true);
-                    EnableUI_Infomation();
+                    archerInterface.SetActive(true);
+                    EnableUiInfo();
                 }
                 else
                 {
-                    Interface.SetActive(false);
+                    archerInterface.SetActive(false);
                     GameObject.Find("Canvas_Tower").GetComponent<Canvas>().enabled = false;
-                    _canvas.enabled = false;
-                    _canvas.transform.GetChild(0).gameObject.SetActive(false);
+                    canvas.enabled = false;
+                    archerUi.SetActive(false);
                 }
             }
         }
-    } // bật tắt UI_info và obj Upgrade
+    }
     void Update()
     {
         if (Manager.isFinishing == true) return;
         RemoveNull();
-        if (enemies.Count > 0) // neu tim thay Enemy
+        if (enemies.Count > 0)
         {
-            // RemoveNull();
             target = enemies[0];
-            if (isShooting == false && !isGun) // Nếu không phải nhà súng và đang không bắn thì được phép bắn tên
+            if (isShooting == false && !isGun)
             {
                 isShooting = true;
-                Invoke("SetShootingFalse", coldown);
-                StartCoroutine(Shoot_Arrow()); // Gọi hàm bắn tên
+                Invoke("SetShootingFalse", coolDown);
+                StartCoroutine(ShootArrow());
             }
-            else if (isShooting == false && isGun) // Nếu là nhà súng và đang không bắn thì được phép bắn đạn
+            else if (isShooting == false && isGun)
             {
                 isShooting = true;
-                Invoke("SetShootingFalse", coldown);
-                StartCoroutine(Shoot_bullet()); // gọi hàm bắn súng
+                Invoke("SetShootingFalse", coolDown);
+                StartCoroutine(ShootBullet());
             }
         }
         RaycastHit2D hit = Physics2D.Raycast(Camera.main.ScreenPointToRay(Input.mousePosition).origin, Vector3.zero);
@@ -157,8 +165,8 @@ public class Archer : MonoBehaviour
         {
             if (Input.GetMouseButtonDown(0))
             {
-                _canvas.enabled = false;
-                _canvas.transform.GetChild(0).gameObject.SetActive(false);
+                canvas.enabled = false;
+                archerUi.SetActive(false);
             }
         }
         else
@@ -167,94 +175,92 @@ public class Archer : MonoBehaviour
             {
                 if (Input.GetMouseButton(0))
                 {
-                    _canvas.enabled = false;
-                    _canvas.transform.GetChild(0).gameObject.SetActive(false);
+                    canvas.enabled = false;
+                    archerUi.SetActive(false);
                 }
             }
         }
-
     }
-    IEnumerator Shoot_Arrow()// Hàm thực hiện việc bắn tên
+    IEnumerator ShootArrow()
     {
-
         if (target == null) yield break;
         if (transform.position.x < target.transform.position.x)
         {
-            transform.Find("Solider").transform.localScale = new Vector3(1, 1, 1);
-            transform.Find("Solider2").transform.localScale = new Vector3(1, 1, 1);
+            solider1.transform.localScale = new Vector3(1, 1, 1);
+            solider2.transform.localScale = new Vector3(1, 1, 1);
         }
         else
         {
-            transform.Find("Solider").transform.localScale = new Vector3(-1, 1, 1);
-            transform.Find("Solider2").transform.localScale = new Vector3(-1, 1, 1);
+            solider1.transform.localScale = new Vector3(-1, 1, 1);
+            solider2.transform.localScale = new Vector3(-1, 1, 1);
         }
-        if (target == null ) yield break;
-        #region Xac dinh la ban Enemy phia tren hay phia duoi
-		if (transform.position.y < target.transform.position.y) // thực hiện bắn mục tiểu ở vị trí Y cao hơn
+        if (target == null) yield break;
+
+        if (transform.position.y < target.transform.position.y)
         {
-            if (enemies.Count == 0 )
-            {
-                yield break;
-            }
-            Solider_Anim1.SetTrigger("Atk_up");
-			yield return new WaitForSeconds(0.5f); // Sau thời gian nào đó sẽ sinh ra mũi tên
-            MakeArrow(pos1_up);
-            if (enemies.Count == 0 )
-            {
-                yield break;
-            }
-            Solider_Anim2.SetTrigger("Atk_up");
-			yield return new WaitForSeconds(0.5f);// sau thời gian nào đó sẽ sinh ra mũi tên 2
-            MakeArrow(pos2_up);
-        }
-		else // thực hiện bắn mục tiểu ở vị trí Y thấp hơn
-        {
-            if (enemies.Count == 0 )
-            {
-                yield break;
-            }
-            Solider_Anim1.SetTrigger("Atk_down");
-            yield return new WaitForSeconds(0.5f);
-            MakeArrow(pos1_down);
             if (enemies.Count == 0)
             {
                 yield break;
             }
-            Solider_Anim2.SetTrigger("Atk_down");
+            soliderAnim1.SetTrigger("Atk_up");
             yield return new WaitForSeconds(0.5f);
-            MakeArrow(pos2_down);
+            MakeArrow(posUp1);
+            if (enemies.Count == 0)
+            {
+                yield break;
+            }
+            solideAnim2.SetTrigger("Atk_up");
+            yield return new WaitForSeconds(0.5f);
+            MakeArrow(posUp2);
         }
-        #endregion
-    } 
-    private void SetShootingFalse()// cài đặt isShooting = false
+        else
+        {
+            if (enemies.Count == 0)
+            {
+                yield break;
+            }
+            soliderAnim1.SetTrigger("Atk_down");
+            yield return new WaitForSeconds(0.5f);
+            MakeArrow(posDown1);
+            if (enemies.Count == 0)
+            {
+                yield break;
+            }
+            solideAnim2.SetTrigger("Atk_down");
+            yield return new WaitForSeconds(0.5f);
+            MakeArrow(posDown2);
+        }
+    }
+    private void SetShootingFalse()
     {
         isShooting = false;
-    } 
-    private void MakeArrow(Transform pos)// Hàm Instance tên
+    }
+    private void MakeArrow(Transform pos)
     {
         GameObject arrow = Instantiate(Resources.Load("Archer/Arrow"), pos.transform.position, Quaternion.identity) as GameObject;
         Parabol _arrow = arrow.GetComponent<Parabol>();
-        _arrow.Dame = Dame;
+        _arrow.Dame = dame;
         if (enemies.Count > 0)
         {
             if (target == null && enemies[0] != null) target = enemies[0];
             _arrow.target = target;
-            _arrow.maxLaunch = getminSpeed();
+            _arrow.maxLaunch = GetMinSpeed();
         }
         else
         {
             Destroy(arrow);
         }
     }
-    #region Ham truyen tham so cho mui ten bay
-    private float getminSpeed()
+    private float GetMinSpeed()
     {
         float aux = 1f;
-        while (moreSpeed(aux) == true)
-        { aux = aux + searchvalue; }
+        while (MoreSpeed(aux) == true)
+        {
+            aux = aux + value;
+        }
         return aux;
     }
-    private bool moreSpeed(float speed)
+    private bool MoreSpeed(float speed)
     {
         if (enemies[0] == null) return false;
         bool aux = false;
@@ -271,36 +277,34 @@ public class Archer : MonoBehaviour
         if (float.IsNaN(xSpeed) || float.IsNaN(ySpeed)) { aux = true; }
         return aux;
     }
-    #endregion
-    public void AddEnemy(GameObject enemy)// thêm enemy vào List
+
+    public void AddEnemy(GameObject enemy)
     {
         if (!enemies.Contains(enemy))
             enemies.Add(enemy);
     }
-    public void RemoveEnemy(GameObject enemy)// xóa Enemy khỏi List
+    public void RemoveEnemy(GameObject enemy)
     {
         if (enemy != null)
         {
             enemies.Remove(enemy);
         }
     }
-    public void ShowNextZone(bool turn) // bật/tắt tầm đánh sau khi upgrade
+    public void ShowNextZone(bool turn)
     {
-        NextZone.SetActive(turn);
+        nextZone.SetActive(turn);
     }
-    public void ShowCurrentZone(bool turn)// bật/tắt tầm đánh hiện tại
+    public void ShowCurrentZone(bool turn)
     {
-        CurrentZone.SetActive(turn);
+        currentZone.SetActive(turn);
     }
-    //-----------GUN----------------
-    IEnumerator Shoot_bullet()
+    IEnumerator ShootBullet()
     {
         RemoveNull();
         if (target == null)
         {
             yield break;
         }
-        //------quay mat solider trái phải theo huong enemy--------
         if (transform.position.x < target.transform.position.x)
         {
             transform.Find("Solider").transform.localScale = new Vector3(1, 1, 1);
@@ -315,66 +319,63 @@ public class Archer : MonoBehaviour
         {
             yield break;
         }
-        // GOi cac Animation Up
         if (transform.position.y < target.transform.position.y)
         {
-                Solider_Anim1.SetTrigger("Atk_up");
-                yield return new WaitForSeconds(0.5f);
-                MakeBullet(pos1_up, false, false);
-                Solider_Anim2.SetTrigger("Atk_up");
-                yield return new WaitForSeconds(0.5f);
-                MakeBullet(pos1_up, false, false);            
+            soliderAnim1.SetTrigger("Atk_up");
+            yield return new WaitForSeconds(0.5f);
+            MakeBullet(posUp1, false, false);
+            solideAnim2.SetTrigger("Atk_up");
+            yield return new WaitForSeconds(0.5f);
+            MakeBullet(posUp1, false, false);
         }
         else
         {
-                Solider_Anim1.SetTrigger("Atk_down");
-                yield return new WaitForSeconds(0.5f);
-                MakeBullet(pos1_down, false, false);
-                Solider_Anim2.SetTrigger("Atk_down");
-                yield return new WaitForSeconds(0.5f);
-                MakeBullet(pos2_down, false, false);
+            soliderAnim1.SetTrigger("Atk_down");
+            yield return new WaitForSeconds(0.5f);
+            MakeBullet(posDown1, false, false);
+            solideAnim2.SetTrigger("Atk_down");
+            yield return new WaitForSeconds(0.5f);
+            MakeBullet(posDown2, false, false);
         }
-    }  // hàm thực hiện việc bắn súng
-    private void MakeBullet(Transform pos, bool oneshot, bool shootgun)// Tạo đạn cho nhà súng
-    {
-            GameObject bullet = Instantiate(Resources.Load("Archer/Bullet_gun"), pos.transform.position, Quaternion.identity) as GameObject;
-            Gun _bullet = bullet.GetComponent<Gun>();
-            if (oneshot == false) // Nếu là đạn thường thì sẽ có lượng dame cố định
-                _bullet.dame = Dame;
-            else// Nếu là Headshot thì dame =500
-                _bullet.dame = 500;
-            if (enemies.Count == 0)
-            {
-                Destroy(bullet);
-            }
-            else
-            {
-                if (target == null && enemies[0] != null) target = enemies[0];
-                _bullet.enemy = target;
-            }              
     }
-    //---------- Bat giao dien UI Infomation Acher------------
-    private void EnableUI_Infomation()
+    private void MakeBullet(Transform pos, bool oneshot, bool shootgun)
     {
-        _canvas.enabled = true;
-        _canvas.transform.GetChild(1).gameObject.SetActive(false);
-        _canvas.transform.GetChild(2).gameObject.SetActive(false);
-        _canvas.transform.GetChild(3).gameObject.SetActive(false);
-        _canvas.transform.GetChild(0).gameObject.SetActive(true);
-        dametext.text = Dame.ToString();
-        if (coldown <= 0.5) { Speedtext.text = "Very Fast"; }
-        else if (coldown > 0.5 && coldown < 1) { Speedtext.text = "Fast"; }
-        else if (coldown > 1 && coldown < 1.5) { Speedtext.text = "Medium"; }
-        else { Speedtext.text = "Slow"; }
-        if (Archer_Index == 0) { rangetext.text = "Short"; }
-        else if (Archer_Index == 1) { rangetext.text = "Average"; }
-        else if (Archer_Index == 2) { rangetext.text = "Long"; }
-        else if (Archer_Index == 3) { rangetext.text = "Great"; }
-        else { rangetext.text = "Extreme"; }
+        GameObject bullet = Instantiate(Resources.Load("Archer/Bullet_gun"), pos.transform.position, Quaternion.identity) as GameObject;
+        Gun _bullet = bullet.GetComponent<Gun>();
+        if (oneshot == false)
+            _bullet.dame = dame;
+        else
+            _bullet.dame = 500;
+        if (enemies.Count == 0)
+        {
+            Destroy(bullet);
+        }
+        else
+        {
+            if (target == null && enemies[0] != null) target = enemies[0];
+            _bullet.enemy = target;
+        }
     }
-    void RemoveNull()// xóa các obj null khỏi List
+    private void EnableUiInfo()
     {
-
+        canvas.enabled = true;
+        canvas.transform.GetChild(1).gameObject.SetActive(false);
+        canvas.transform.GetChild(2).gameObject.SetActive(false);
+        canvas.transform.GetChild(3).gameObject.SetActive(false);
+        canvas.transform.GetChild(0).gameObject.SetActive(true);
+        dametext.text = dame.ToString();
+        if (coolDown <= 0.5) { speedText.text = "Very Fast"; }
+        else if (coolDown > 0.5 && coolDown < 1) { speedText.text = "Fast"; }
+        else if (coolDown > 1 && coolDown < 1.5) { speedText.text = "Medium"; }
+        else { speedText.text = "Slow"; }
+        if (archerIndex == 0) { rangeText.text = "Short"; }
+        else if (archerIndex == 1) { rangeText.text = "Average"; }
+        else if (archerIndex == 2) { rangeText.text = "Long"; }
+        else if (archerIndex == 3) { rangeText.text = "Great"; }
+        else { rangeText.text = "Extreme"; }
+    }
+    void RemoveNull()
+    {
         for (int i = 0; i < enemies.Count; i++)
         {
             if (enemies[i] == null)

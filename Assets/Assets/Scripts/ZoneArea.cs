@@ -4,27 +4,27 @@ using UnityEngine;
 
 public class ZoneArea : MonoBehaviour
 {
-    private Archer _acher = null;
-    private Cannon _cannon = null;
-    private Mage _mage = null;
-    private Lighting _light = null;
+    private Archer archer = null;
+    private Cannon cannon = null;
+    private Mage mage = null;
+    private Lighting light = null;
     void Start()
     {
         if (transform.parent.GetComponent<Archer>() != null)
         {
-            _acher = transform.parent.GetComponent<Archer>();
+            archer = transform.parent.GetComponent<Archer>();
         }
         else if (transform.parent.GetComponent<Cannon>() != null)
         {
-            _cannon = transform.parent.GetComponent<Cannon>();
+            cannon = transform.parent.GetComponent<Cannon>();
         }
         else if(transform.parent.GetComponent<Mage>()!=null)
         {
-            _mage = transform.parent.GetComponent<Mage>();
+            mage = transform.parent.GetComponent<Mage>();
         }
         else
         {
-            _light = transform.parent.GetComponent<Lighting>();
+            light = transform.parent.GetComponent<Lighting>();
         }
     }
 
@@ -32,44 +32,44 @@ public class ZoneArea : MonoBehaviour
     {
         if (col.gameObject.tag == "Enemy" && col.GetComponent<EnemyController>()!=null)
         {
-            if (_acher != null )
+            if (archer != null )
             {
                 if (col.GetComponent<EnemyController>().currentHeal > 0)
-                    _acher.AddEnemy(col.gameObject);
+                    archer.AddEnemy(col.gameObject);
                 else
-                    _acher.RemoveEnemy(col.gameObject);
+                    archer.RemoveEnemy(col.gameObject);
             }
-            else if (_cannon != null )
+            else if (cannon != null )
             {
                 if (col.GetComponent<EnemyController>().currentHeal > 0)
-                    _cannon.AddEnemy(col.gameObject);
+                    cannon.AddEnemy(col.gameObject);
                 else
-                    _cannon.RemoveEnemy(col.gameObject);
+                    cannon.RemoveEnemy(col.gameObject);
             }
-            else if(_mage!=null )
+            else if(mage!=null )
             {
                 if (col.GetComponent<EnemyController>().currentHeal > 0)
-                    _mage.AddEnemy(col.gameObject);
+                    mage.AddEnemy(col.gameObject);
                 else
-                    _mage.RemoveEnemy(col.gameObject);
+                    mage.RemoveEnemy(col.gameObject);
             }
-            else if(_light!=null )
+            else if(light!=null )
             {
                 if (col.GetComponent<EnemyController>().currentHeal > 0)
-                    _light.AddEnemy(col.gameObject);
+                    light.AddEnemy(col.gameObject);
                 else
-                    _light.RemoveEnemy(col.gameObject);
+                    light.RemoveEnemy(col.gameObject);
             }
         }
         else if (col.gameObject.tag == "Fly")
         {
-            if (_acher != null)
+            if (archer != null)
             {
-                _acher.AddEnemy(col.gameObject);
+                archer.AddEnemy(col.gameObject);
             }
-            else if (_mage != null)
+            else if (mage != null)
             {
-                _mage.AddEnemy(col.gameObject);
+                mage.AddEnemy(col.gameObject);
             }
         }
     }
@@ -77,32 +77,32 @@ public class ZoneArea : MonoBehaviour
     {
         if (col.gameObject.tag == "Enemy")
         {
-            if (_acher != null)
+            if (archer != null)
             {
-                _acher.RemoveEnemy(col.gameObject);
+                archer.RemoveEnemy(col.gameObject);
             }
-            else if (_cannon != null)
+            else if (cannon != null)
             {
-                _cannon.RemoveEnemy(col.gameObject);
+                cannon.RemoveEnemy(col.gameObject);
             }
-            else if(_mage!=null)
+            else if(mage!=null)
             {
-                _mage.RemoveEnemy(col.gameObject);
+                mage.RemoveEnemy(col.gameObject);
             }
             else
             {
-                _light.RemoveEnemy(col.gameObject);
+                light.RemoveEnemy(col.gameObject);
             }
         }
         else if (col.gameObject.tag == "Fly")
         {
-            if (_acher != null)
+            if (archer != null)
             {
-                _acher.RemoveEnemy(col.gameObject);
+                archer.RemoveEnemy(col.gameObject);
             }
-            else if (_mage != null)
+            else if (mage != null)
             {
-                _mage.RemoveEnemy(col.gameObject);
+                mage.RemoveEnemy(col.gameObject);
             }
         }
     }

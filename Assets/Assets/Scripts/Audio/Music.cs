@@ -2,47 +2,43 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class Music : MonoBehaviour {
-
-    private AudioSource _audio;
-    public static Music _instance;
-    public AudioClip music_menu,music_gameplay;
-    public static bool state = true;
+public class Music : MonoBehaviour 
+{
+    [SerializeField] private AudioSource audioMusic;
+    public static Music instance;
+    public AudioClip musicMenu;
 
     void Awake()
     {
-        if (_instance == null)
+        if (instance == null)
         {
-            _instance = this;
-        }
-    }
-	void Start ()
-    {
-        _audio = GetComponent<AudioSource>();
-        DontDestroyOnLoad(this.gameObject);
-        PlayonMenu();
-	}
-	public void PlayonMenu()
-    {
-        _audio.clip = music_menu;
-        _audio.Play();
-    }
-    public void PlayonGamePlay()
-    {
-        _audio.clip = music_gameplay;
-        _audio.Play();
-    }
-    public void SetMusic(bool boo)
-    {
-        if (boo == true)
-        {
-            state = true;
-            _audio.mute = false;
+            instance = this;
         }
         else
         {
-            state = false;
-            _audio.mute = true;
+            Destroy(gameObject);
+        }
+
+    }
+	void Start ()
+    {     
+        DontDestroyOnLoad(this.gameObject);     
+        PlayonMenu();
+	}
+    public void PlayonMenu()
+    {
+        audioMusic.clip = musicMenu;
+        audioMusic.Play();
+    }
+    public void SetMusic(bool state)
+    {
+        if (state)
+        {
+            audioMusic.mute = false;
+        }
+        else
+        {
+            audioMusic.mute = true;
         }
     }
 }

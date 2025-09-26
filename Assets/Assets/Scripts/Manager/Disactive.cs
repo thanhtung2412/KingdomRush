@@ -2,17 +2,15 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class Disactive : MonoBehaviour {
-
+public class Disactive : MonoBehaviour
+{
     private bool wasclick;
-	void Start ()
+    void Start()
     {
         wasclick = true;
         TurnOff();
-        InvokeRepeating("Update1s",0f,0.5f);
-	}
-	
-	// Update is called once per frame
+        InvokeRepeating("Update1s", 0f, 0.5f);
+    }
     private void Update1s()
     {
         TurnOff();
@@ -31,6 +29,6 @@ public class Disactive : MonoBehaviour {
     void Off()
     {
         wasclick = true;
-        gameObject.SetActive(false);           
+        gameObject.SetActive(false);
     }
 }

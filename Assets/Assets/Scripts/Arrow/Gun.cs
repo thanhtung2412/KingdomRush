@@ -8,12 +8,11 @@ public class Gun : MonoBehaviour
     public float speed;
     public int dame { get; set; }
 
-	void Update ()
+    void Update()
     {
         FollowEnemy();
-	}
-
-    private void FollowEnemy() 
+    }
+    private void FollowEnemy()
     {
         if (enemy != null)
         {
@@ -21,14 +20,14 @@ public class Gun : MonoBehaviour
             Vector3 dir = enemy.transform.position - transform.position;
             float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
             transform.rotation = Quaternion.AngleAxis(angle, Vector3.forward);
-            if(Mathf.Abs( transform.position.x-enemy.transform.position.x)<=0.1f && Mathf.Abs(transform.position.y - enemy.transform.position.y)<=0.1f)
+            if (Mathf.Abs(transform.position.x - enemy.transform.position.x) <= 0.1f && Mathf.Abs(transform.position.y - enemy.transform.position.y) <= 0.1f)
             {
                 if (enemy.GetComponent<EnemyController>() != null)
                 {
                     enemy.GetComponent<EnemyController>().TakeDamePhysic(dame);
                     Destroy(gameObject);
                 }
-                else if(enemy.GetComponent<FlyController>() != null)
+                else if (enemy.GetComponent<FlyController>() != null)
                 {
                     enemy.GetComponent<FlyController>().TakeDamePhysic(dame);
                     Destroy(gameObject);

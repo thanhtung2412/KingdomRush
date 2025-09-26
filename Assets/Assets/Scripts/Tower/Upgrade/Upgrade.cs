@@ -6,25 +6,22 @@ using UnityEngine.UI;
 public class Upgrade : MonoBehaviour
 {
     public int index;
-    private GameObject House; // Obj cha của nó là nhà nào
+    private GameObject House;
     private Vector3 pos1, pos2, pos3;
     private bool isBarrack, isArcher, isMage, isCannon;
     private Barrack _barrack;
     private Archer _archer;
     private Cannon _cannon;
     private Mage _mage;
-
-    //----------------
     public bool allowclick = false;
     private bool wascall = false;
-    public bool waspoint = false; // co dang duoc chi chuot toi hay ko
+    public bool waspoint = false;
     Collider2D coll;
 
     public Canvas UI_Interface = null;
     private Vector3 offset = new Vector3(0, 0.5f, 0);
     public Text _text;
     private int number = 0;
-
     private Upgrade[] _upgrades;
     public int cost = 10;
     private SpriteRenderer _sprite;
@@ -33,11 +30,11 @@ public class Upgrade : MonoBehaviour
     {
         allowclick = true;
         wascall = false;
-    }// Sau 1 khoang thoi gian 0.2s thi duoc phep click chuot
+    }
 
-    private void ShowText() // Hiển thị Cavas chứa khung thông tin Upgrade level tiếp theo
+    private void ShowText()
     {
-        if (UI_Interface.enabled == false) // Neu UI text dang DisActive thì bật nó lên 
+        if (UI_Interface.enabled == false)
         {
             UI_Interface.transform.position = transform.position + offset;
             UI_Interface.enabled = true;
@@ -57,7 +54,7 @@ public class Upgrade : MonoBehaviour
         }
         HideNextZone();
     }
-    private void SwitchText() // Viết Text mô tả level tiếp theo khi upgrade
+    private void SwitchText()
     {
         if (_barrack)
         {
@@ -95,12 +92,10 @@ public class Upgrade : MonoBehaviour
         coll = GetComponent<Collider2D>();
         UI_Interface = GameObject.Find("Canvas_Tower").GetComponent<Canvas>();
         _text = UI_Interface.transform.GetChild(0).transform.GetChild(0).transform.GetComponent<Text>();
-        //------------
-        #region Xác định Obj cha là nhà nào trong 4 nhà
         House = transform.parent.transform.parent.gameObject;
         if (House.GetComponent<Barrack>() != null)
         {
-            _barrack = House.GetComponent<Barrack>(); // barrack cu
+            _barrack = House.GetComponent<Barrack>();
             isBarrack = true;
         }
         if (House.GetComponent<Archer>() != null)
@@ -118,7 +113,6 @@ public class Upgrade : MonoBehaviour
             _mage = House.GetComponent<Mage>();
             isMage = true;
         }
-        #endregion
         _upgrades = FindObjectsOfType<Upgrade>();
         InvokeRepeating("CheckEnoughMoney", 0f, 0.5f);
         upgrade_property();
@@ -146,24 +140,23 @@ public class Upgrade : MonoBehaviour
     }
     void OnMouseDown()
     {
-        SoundTower._instance.Click();
+        SoundTower.instance.Click();
         if (cost > Manager.money) { return; }
         number++;
         SwitchText();
         ShowText();
         if (UI_Interface.enabled == false && number >= 2)
         {
-            SoundTower._instance.Upgrade();
+            SoundTower.instance.Upgrade();
             Manager.money -= cost;
-            Manager._instance.setcoin();
+            Manager.instance.SetCoin();
             HideCurrentZone();
             number = 0;
             DisActiveUI_text();
-            #region Instance Tower tiep theo va pha huy tower cu
             if (isBarrack)
             {
                 GameObject newBarrack = Instantiate(Resources.Load("Barrack/Barrack" + index), House.transform.position, Quaternion.identity) as GameObject;
-                newBarrack.GetComponent<Barrack>().spawnfirsttime = false;
+                newBarrack.GetComponent<Barrack>().spawnFirstime = false;
 
                 _barrack.GetinforKnight();
                 if (_barrack.pos1 != Vector3.zero)
@@ -200,7 +193,6 @@ public class Upgrade : MonoBehaviour
                 Instantiate(Resources.Load("Mage/Mage" + index), House.transform.position, Quaternion.identity);
                 Destroy(House);
             }
-            #endregion
         }
     }
     private void ShowNextZone()
@@ -249,40 +241,36 @@ public class Upgrade : MonoBehaviour
             _mage.ShowCurrentZone(false);
         }
     }
-    //-----------------------------
     void Update()
     {
-        // print("trang thai cua Canvas=" + UI_Interface.isActiveAndEnabled);
         if (allowclick == false && !wascall)
         {
             wascall = true;
             Invoke("setonclicktrue", 0.1f);
         }
         RaycastHit2D hit = Physics2D.Raycast(Camera.main.ScreenPointToRay(Input.mousePosition).origin, Vector3.zero);
-        #region Neu dang chi chuot vao 1 vung Collider
-        if (hit.collider != null) // Nếu chạm vào 1 vùng Collider nào đó
+
+        if (hit.collider != null)
         {
-            if (hit.collider == coll) // Nếu Collider va chạm bằng chính Obj này
+            if (hit.collider == coll)
             {
                 waspoint = true;
             }
-            else // COllider đang chỉ chuột đến là 1 Obj khác
+            else
             {
                 waspoint = false;
                 number = 0;
                 if (Input.GetMouseButtonDown(0) && allowclick == true)
                 {
-                    Invoke("Check",0.05f);
+                    Invoke("Check", 0.05f);
                 }
             }
 
         }
-        #endregion
-        #region Neu chi chuot vao vung ko co bat ky collider nao
         else
         {
 
-            if (Input.GetMouseButtonDown(0) && allowclick==true)
+            if (Input.GetMouseButtonDown(0) && allowclick == true)
             {
                 waspoint = false;
                 number = 0;
@@ -292,7 +280,7 @@ public class Upgrade : MonoBehaviour
                 Destroy(transform.parent.gameObject, 0.1f);
             }
         }
-        #endregion
+
     }
     private void Check()
     {

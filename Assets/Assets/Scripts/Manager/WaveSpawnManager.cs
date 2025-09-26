@@ -8,7 +8,6 @@ public class WaveSpawnManager : MonoBehaviour
     [System.Serializable]
     public class Wave
     {
-
         [System.Serializable]
         public class EnemyInfo
         {
@@ -17,17 +16,12 @@ public class WaveSpawnManager : MonoBehaviour
             public GameObject Path;
             public GameObject positon_spawn;
         }
-
         public EnemyInfo[] enemyType;
-
-
         public Image[] iconSkull;
     }
     public Wave[] waves;
     [Header("Time After Spawn 1 Enemy")]
     public float time_to_spawn_1_enemy;
-    //   [Header("Time After Spawn 1 Wave")]
-    //  public float time_between_2_wave;
     [Header("Time After Spawn 1 Type Enemy")]
     public float time_to_different_Type_Enemy;
 
@@ -35,21 +29,21 @@ public class WaveSpawnManager : MonoBehaviour
     public bool firstTime, finishrespawn;
     public float _time { get; set; }
     private int CurrentWave, MaxWave;
-    public static WaveSpawnManager _instance;
-    public Text _waveText;
+    public static WaveSpawnManager instance;
+    public Text waveText;
 
     private List<GameObject> TotalEnemy = new List<GameObject>();
     void Awake()
     {
-        if (_instance == null)
+        if (instance == null)
         {
-            _instance = this;
+            instance = this;
         }
     }
 
     void Start()
     {
-        _waveText = GameObject.Find("WaveText").GetComponent<Text>();
+        waveText = GameObject.Find("WaveText").GetComponent<Text>();
         Manager.isFinishing = false;
         MaxWave = waves.Length;
         CurrentWave = 0;
@@ -60,7 +54,7 @@ public class WaveSpawnManager : MonoBehaviour
             _image.gameObject.SetActive(true);
             _image.fillAmount = 1;
         }
-        _waveText.text = "Wave " + CurrentWave.ToString() + "/" + MaxWave.ToString();
+        waveText.text = "Wave " + CurrentWave.ToString() + "/" + MaxWave.ToString();
     }
     private void RemoveNull()
     {
@@ -89,7 +83,7 @@ public class WaveSpawnManager : MonoBehaviour
                     if (_image.gameObject.activeSelf == false)
                     {
                         _image.gameObject.SetActive(true);
-                        _image.gameObject.GetComponent<Circle_Spawn>().Active_Direction();
+                        _image.gameObject.GetComponent<CircleSpawn>().Active_Direction();
                     }
                     _image.fillAmount = _time / countToNextWave;
                 }
@@ -102,7 +96,7 @@ public class WaveSpawnManager : MonoBehaviour
                 {
                     foreach (Image _image in waves[CurrentWave].iconSkull)
                     {
-                        _image.gameObject.GetComponent<Circle_Spawn>().Disactive_Direction();
+                        _image.gameObject.GetComponent<CircleSpawn>().Disactive_Direction();
                         _image.gameObject.SetActive(false);
                     }
                 }
@@ -110,23 +104,19 @@ public class WaveSpawnManager : MonoBehaviour
             }
         }
     }
-    // gia su maxwave =2
     private IEnumerator Spawn()
     {
         if (CurrentWave > MaxWave)
-        { yield break; }
-
-
+        {
+            yield break;
+        }
         CurrentWave++;
         yield return new WaitForSeconds(0.2f);
-        _waveText.text = "Wave " + CurrentWave.ToString() + "/" + MaxWave.ToString();
+        waveText.text = "Wave " + CurrentWave.ToString() + "/" + MaxWave.ToString();
         int numberofEnemy = waves[CurrentWave - 1].enemyType.Length;
-        //   print("So loai enemy la=" + numberofEnemy);
         for (int i = 0; i < numberofEnemy; i++)
         {
-            //   print("CurrentWave=" + CurrentWave);
             int number = waves[CurrentWave - 1].enemyType[i].number;
-            //   print("Number=" + number);
             for (int j = 0; j < number; j++)
             {
                 Instance_Enemy(waves[CurrentWave - 1].enemyType[i].EnemyPref, waves[CurrentWave - 1].enemyType[i].Path, waves[CurrentWave - 1].enemyType[i].positon_spawn);
@@ -134,8 +124,6 @@ public class WaveSpawnManager : MonoBehaviour
             }
             yield return new WaitForSeconds(time_to_different_Type_Enemy);
         }
-
-        // yield return new WaitForSeconds(time_between_2_wave);
         finishrespawn = true;
     }
 
@@ -144,11 +132,11 @@ public class WaveSpawnManager : MonoBehaviour
         GameObject enemy = Instantiate(enemyPref, position.transform.position, Quaternion.identity);
         if (enemy.GetComponent<EnemyController>() != null)
         {
-            enemy.GetComponent<EnemyController>().Path = path;
+            enemy.GetComponent<EnemyController>().path = path;
         }
         else if (enemy.GetComponent<FlyController>() != null)
         {
-            enemy.GetComponent<FlyController>().Path = path;
+            enemy.GetComponent<FlyController>().path = path;
         }
         if (CurrentWave == MaxWave)
         {
@@ -157,7 +145,6 @@ public class WaveSpawnManager : MonoBehaviour
                 TotalEnemy.Add(enemy);
             }
             InvokeRepeating("CheckEnemyToWin", 0, 1f);
-            //  CheckEnemyToWin();
         }
     }
     public void SpawnNow()
@@ -167,7 +154,7 @@ public class WaveSpawnManager : MonoBehaviour
         finishrespawn = false;
         foreach (Image _image in waves[CurrentWave].iconSkull)
         {
-            _image.gameObject.GetComponent<Circle_Spawn>().Disactive_Direction();
+            _image.gameObject.GetComponent<CircleSpawn>().Disactive_Direction();
             _image.gameObject.SetActive(false);
 
         }
@@ -182,6 +169,6 @@ public class WaveSpawnManager : MonoBehaviour
     }
     private void WinPanel()
     {
-        Manager._instance.WinGame();
+        Manager.instance.WinGame();
     }
 }

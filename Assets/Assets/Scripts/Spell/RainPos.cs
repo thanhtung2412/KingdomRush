@@ -2,10 +2,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class RainPos : MonoBehaviour {
-
-    // Use this for initialization
-
+public class RainPos : MonoBehaviour
+{
     public GameObject FireRain;
     public float numberRain;
     private bool move = true;
@@ -17,22 +15,20 @@ public class RainPos : MonoBehaviour {
             numberRain += 2;
         }
     }
-	void Update ()
+    void Update()
     {
-         if (move == false) return;
+        if (move == false) return;
         if (Input.GetMouseButton(0))
         {
             Vector2 mousePos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
             transform.position = new Vector3(mousePos.x, mousePos.y, 0);
-        }     
-        if(Input.GetMouseButtonUp(0) && active)
+        }
+        if (Input.GetMouseButtonUp(0) && active)
         {
-                Spell_manager.countTime = true;
-            FindObjectOfType<Spell_manager>().ChangeImage();
-                move = false;
-            // StartCoroutine(MakeRain());
+            SpellManager.countTime = true;
+            FindObjectOfType<SpellManager>().ChangeImage();
+            move = false;
             Rain();
-            
         }
     }
     private void Rain()
@@ -41,7 +37,6 @@ public class RainPos : MonoBehaviour {
     }
     IEnumerator MakeRain()
     {
-       // print("da goi ham Rain");
         for (int i = 1; i <= numberRain; i++)
         {
             float h = Camera.main.orthographicSize;
@@ -49,7 +44,6 @@ public class RainPos : MonoBehaviour {
             Vector2 offset = new Vector2(0, h);
             GameObject rain = Instantiate(FireRain, positionOfThis + offset, Quaternion.identity) as GameObject;
             rain.GetComponent<RainFire>().target = transform.position;
-          //  print("da tao xong obj");
             yield return new WaitForSeconds(0.3f);
         }
         Destroy(gameObject, 0.2f);

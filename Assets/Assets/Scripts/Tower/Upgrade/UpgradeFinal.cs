@@ -6,7 +6,7 @@ public class UpgradeFinal : MonoBehaviour
 {
     public bool allowclick = false;
     private bool wascall = false;
-    public bool waspoint = false; // co dang duoc chi chuot toi hay ko
+    public bool waspoint = false;
     Collider2D coll;
     private UpgradeFinal[] _upgrades;
     void Start()
@@ -15,8 +15,6 @@ public class UpgradeFinal : MonoBehaviour
         coll = GetComponent<Collider2D>();
         _upgrades = FindObjectsOfType<UpgradeFinal>();
     }
-
-    // Update is called once per frame
     void Update()
     {
         if (allowclick == false && !wascall)
@@ -25,9 +23,9 @@ public class UpgradeFinal : MonoBehaviour
             Invoke("setonclicktrue", 0.2f);
         }
         RaycastHit2D hit = Physics2D.Raycast(Camera.main.ScreenPointToRay(Input.mousePosition).origin, Vector3.zero);
-        if (hit.collider != null) // Nếu chạm vào 1 vùng Collider nào đó
+        if (hit.collider != null)
         {
-            if (hit.collider == coll) // Nếu Collider va chạm bằng chính Obj này
+            if (hit.collider == coll)
             {
                 waspoint = true;
             }
@@ -40,7 +38,7 @@ public class UpgradeFinal : MonoBehaviour
                     {
                         if (Input.GetMouseButtonDown(0) && allowclick == true)
                         {
-                            Destroy(transform.parent.gameObject,0.1f);
+                            Destroy(transform.parent.gameObject, 0.1f);
                         }
                     }
                 }
@@ -51,7 +49,7 @@ public class UpgradeFinal : MonoBehaviour
                     {
                         if (Input.GetMouseButtonDown(0) && allowclick == true)
                         {
-                            Destroy(transform.parent.gameObject,0.1f);
+                            Destroy(transform.parent.gameObject, 0.1f);
                         }
                     }
 

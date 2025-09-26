@@ -1,63 +1,72 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class Mage : MonoBehaviour
 {
+    public int mageIndex, nextIndex;
 
-    //------Property-------
-    public int Mage_index, next_index; // chỉ số của nhà Mage 
-    private GameObject witch; // obj phù thủy của nhà Mage
-    private Animator _anim; // Animation của nhà Mage
-    private Animator Witch_Anim;// Animation của phù thủy
-    public List<GameObject> enemies = new List<GameObject>();// Danh sách Enemy trong tầm tấn công
-    public GameObject target = null;// mục tiêu được chọn để tấn công
-    public float coldown;// thời gian colddown
-    public Transform posdown, posup; // vị trí sinh đạn khi bắn ở phía trên và phía dưới
-    public int dame; // Dame của nhà Mage
-    private GameObject Interface = null; // Giao diện khi click vào nhà Mage
-    private GameObject CurrentZone, NextZone; // Tầm đánh của trụ hại tại và tương lai khi Upgrade
-    //----
-    public bool isShooting = false; // có đang trong trạng thái bắn enemy hay không
-    private bool shootUp; // phù thủy bắn enemy phía trên nó hay phía dưới nó
-    //-----------MAGE3---------------
-    public Transform pos_laze; // vị trí sinh ra Laze
-    //----------UI Info---------------
-    private Canvas _canvas;
-    private Text Speedtext, dametext, rangetext;
+    private Animator anim;
+
+    private Animator witchAnim;
+
+    public List<GameObject> enemies = new List<GameObject>();
+
+    public GameObject target = null;
+    public float coolDown;
+
+
+    public Transform posDown, posUp;
+
+    public int dame;
+
+    private GameObject mageInterface = null;
+
+    private GameObject currentZone, nextZone;
+
+    public bool isShooting = false;
+
+    private bool shootUp;
+
+    public Transform posLaze;
+
+    private Canvas canvas;
+
+    private TextMeshProUGUI speedTxt, dameTxt, rangeTxt;
+
     void Start()
     {
-        Upgrade_Peoperty(); // Kiểm tra xem chức năng Upgrade tại Panel Select level đã được chọn chưa
-        #region Khoi tao UI Info
-        _canvas = GameObject.Find("Canvas_Info").GetComponent<Canvas>();
-        dametext = _canvas.transform.GetChild(3).GetChild(0).GetChild(0).GetChild(0).GetComponent<Text>(); // Dòng Text hiển thị Dame trên UI
-        Speedtext = _canvas.transform.GetChild(3).GetChild(0).GetChild(1).GetChild(0).GetComponent<Text>();// Dòng Text hiển thị Speed trên UI
-        rangetext = _canvas.transform.GetChild(3).GetChild(0).GetChild(2).GetChild(0).GetComponent<Text>();// Dòng Text hiển thị Range trên UI
-        #endregion
-        #region Khoi tao Zone
-        next_index = Mage_index + 1;
-        CurrentZone = Instantiate(Resources.Load("Mage/Zone" + Mage_index)) as GameObject;
-        CurrentZone.transform.parent = transform;
-        CurrentZone.transform.position = new Vector3(transform.position.x, transform.position.y, 1f);
-        CurrentZone.GetComponent<SpriteRenderer>().color = Color.blue;
-        CurrentZone.SetActive(false);
-        if (Resources.Load("Mage/Zone" + next_index) != null)
+        UpgradeMage();
+        canvas = CanvasInfoTower.instance.gameObject.GetComponent<Canvas>();
+
+        dameTxt = CanvasInfoTower.instance.dameMageTxt;
+        speedTxt = CanvasInfoTower.instance.speedMageTxt;
+        rangeTxt = CanvasInfoTower.instance.rangeMageTxt;
+
+        nextIndex = mageIndex + 1;
+        currentZone = Instantiate(Resources.Load("Mage/Zone" + mageIndex)) as GameObject;
+        currentZone.transform.parent = transform;
+        currentZone.transform.position = new Vector3(transform.position.x, transform.position.y, 1f);
+        currentZone.GetComponent<SpriteRenderer>().color = Color.blue;
+        currentZone.SetActive(false);
+        if (Resources.Load("Mage/Zone" + nextIndex) != null)
         {
-            NextZone = Instantiate(Resources.Load("Mage/Zone" + next_index)) as GameObject;
-            NextZone.transform.parent = transform;
-            NextZone.transform.position = new Vector3(transform.position.x, transform.position.y, 1f);
-            NextZone.SetActive(false);
+            nextZone = Instantiate(Resources.Load("Mage/Zone" + nextIndex)) as GameObject;
+            nextZone.transform.parent = transform;
+            nextZone.transform.position = new Vector3(transform.position.x, transform.position.y, 1f);
+            nextZone.SetActive(false);
         }
-        #endregion
-        _anim = GetComponent<Animator>(); // Animation của nhà Mage
+
+        anim = GetComponent<Animator>();
         InvokeRepeating("SlowUpdate", 0, 0.2f);
-        Witch_Anim = transform.Find("Witch").GetComponent<Animator>(); // Animation của phù thủy
-        SoundTower._instance.MageTower();
-        int layer = Mathf.Clamp(Mathf.Abs(50 - Mathf.RoundToInt((transform.position.y - 1) * 15)), 1, 150); // cài đặt layer theo vị trí Y
+        witchAnim = transform.Find("Witch").GetComponent<Animator>();
+        SoundTower.instance.MageTower();
+        int layer = Mathf.Clamp(Mathf.Abs(50 - Mathf.RoundToInt((transform.position.y - 1) * 15)), 1, 150);
         GetComponent<SpriteRenderer>().sortingOrder = layer;
     }
-    private void Upgrade_Peoperty()// Kiểm tra xem chức năng Upgrade tại Panel Select level đã được chọn chưa
+    private void UpgradeMage()
     {
         if (PlayerPrefs.GetInt("Mageupgrade1") == 1)
         {
@@ -79,13 +88,13 @@ public class Mage : MonoBehaviour
     }
     void SlowUpdate()
     {
-        if (Manager.isFinishing == true) return; // Nếu Game đã kết thúc thì return
+        if (Manager.isFinishing == true) return;
         RemoveNull();
-        if (enemies.Count == 0) // Nếu List Enemy rỗng thì return
+        if (enemies.Count == 0)
         {
             return;
         }
-        else // Ngược lại gán Target là Enemy đầu tiên
+        else
         {
             target = enemies[0];
         }
@@ -99,7 +108,7 @@ public class Mage : MonoBehaviour
             if (isShooting == false)
             {
                 isShooting = true;
-                Invoke("SetShootingFalse", coldown); // chuyển sang trạng thía isShooting=false sau thời gian coldown
+                Invoke("SetShootingFalse", coolDown);
                 StartCoroutine(Shoot());
             }
         }
@@ -112,8 +121,8 @@ public class Mage : MonoBehaviour
         {
             if (Input.GetMouseButton(0))
             {
-                _canvas.enabled = false;
-                _canvas.transform.GetChild(3).gameObject.SetActive(false);
+                canvas.enabled = false;
+                canvas.transform.GetChild(3).gameObject.SetActive(false);
             }
         }
         else
@@ -122,46 +131,46 @@ public class Mage : MonoBehaviour
             {
                 if (Input.GetMouseButtonDown(0))
                 {
-                    _canvas.enabled = false;
-                    _canvas.transform.GetChild(3).gameObject.SetActive(false);
+                    canvas.enabled = false;
+                    canvas.transform.GetChild(3).gameObject.SetActive(false);
                 }
             }
         }
     }
-    IEnumerator Shoot()// Hàm sinh Đạn hoặc Laze
+    IEnumerator Shoot()
     {
-        _anim.SetTrigger("Fire");// Nhà Mage chạy Animation bắn
+        anim.SetTrigger("Fire");
         if (enemies.Count > 0)
             CheckFlip(target);
         else
             yield break;
 
-        if (shootUp) // Chạy Animation bắn Enemy có vị trí Y cao hơn vị trí của nhà Mage
+        if (shootUp)
         {
-            Witch_Anim.SetTrigger("Up");
+            witchAnim.SetTrigger("Up");
             yield return new WaitForSeconds(0.35f);
-            if (Mage_index < 3 || Mage_index == 4) // Nếu là nhà Mage nhỏ hoặc nhà Mage 4 thì bắn viên đạn
-                MakeBullet(posup.position);
+            if (mageIndex < 3 || mageIndex == 4)
+                MakeBullet(posUp.position);
             else
-                MakeLaze(); // Nếu là Mage 3 thì bắn Laze
-        }
-        else// Chạy Animation bắn Enemy có vị trí Y thấp hơn vị trí của nhà Mage
-        {
-            Witch_Anim.SetTrigger("Down");
-            yield return new WaitForSeconds(0.4f);
-            if (Mage_index < 3 || Mage_index == 4) // Nếu là nhà Mage nhỏ hoặc nhà Mage 4 thì bắn viên đạn
-                MakeBullet(posup.position);
-            else// Nếu là Mage 3 thì bắn Laze
                 MakeLaze();
         }
-    } 
-    private void SetShootingFalse() // đặt isShooting =false
+        else
+        {
+            witchAnim.SetTrigger("Down");
+            yield return new WaitForSeconds(0.4f);
+            if (mageIndex < 3 || mageIndex == 4)
+                MakeBullet(posUp.position);
+            else
+                MakeLaze();
+        }
+    }
+    private void SetShootingFalse()
     {
         isShooting = false;
     }
-    public void MakeBullet(Vector3 pos) // Hàm Instance ra đạn
+    public void MakeBullet(Vector3 pos)
     {
-        if (Mage_index == 4) // Nếu là nhà Mage 4 thì load đạn riêng cho nó
+        if (mageIndex == 4)
         {
             GameObject bullet = Instantiate(Resources.Load("Mage/Mage_bullet"), pos, Quaternion.identity) as GameObject;
             RemoveNull();
@@ -177,7 +186,7 @@ public class Mage : MonoBehaviour
                 Destroy(bullet);
             bullet.GetComponent<Ball>().dame = this.dame;
         }
-        else // Còn lại thì Load 1 loại đạn chung
+        else
         {
             GameObject bullet = Instantiate(Resources.Load("Mage/Ball"), pos, Quaternion.identity) as GameObject;
             if (enemies.Count > 0)
@@ -193,13 +202,13 @@ public class Mage : MonoBehaviour
             bullet.GetComponent<Ball>().dame = this.dame;
         }
     }
-    public void MakeLaze() // Hàm Instance ra laze
+    public void MakeLaze()
     {
-        SoundTower._instance.MageLaze();
+        SoundTower.instance.MageLaze();
         int type = Random.Range(1, 3);
-        if (type == 1) // loại 1 là tia laze cong chỉ dùng cho nhà Mage 3
+        if (type == 1)
         {
-            GameObject bullet = Instantiate(Resources.Load("Mage/Laze" + type), pos_laze.position, Quaternion.identity) as GameObject;
+            GameObject bullet = Instantiate(Resources.Load("Mage/Laze" + type), posLaze.position, Quaternion.identity) as GameObject;
             RemoveNull();
             if (enemies.Count > 0)
             {
@@ -214,9 +223,9 @@ public class Mage : MonoBehaviour
                 Destroy(bullet);
             bullet.GetComponent<Light>().dame = this.dame;
         }
-        else if (type == 2) // loại 2 là tia Laze thẳng thuộc chức năng upgrade của nhà Mage 3
+        else if (type == 2)
         {
-            GameObject bullet = Instantiate(Resources.Load("Mage/Laze" + type), pos_laze.position, Quaternion.identity) as GameObject;
+            GameObject bullet = Instantiate(Resources.Load("Mage/Laze" + type), posLaze.position, Quaternion.identity) as GameObject;
             RemoveNull();
             if (enemies.Count > 0)
             {
@@ -232,7 +241,7 @@ public class Mage : MonoBehaviour
             bullet.GetComponent<Light>().dame = this.dame;
         }
     }
-    private void CheckFlip(GameObject target)// So Sánh vị trí Y của nhà Mage với Enemy
+    private void CheckFlip(GameObject target)
     {
         if (transform.position.y <= target.transform.position.y)
         {
@@ -242,15 +251,15 @@ public class Mage : MonoBehaviour
         {
             shootUp = false;
         }
-    } 
-    public void AddEnemy(GameObject enemy)// thêm Enemy vào List
+    }
+    public void AddEnemy(GameObject enemy)
     {
         if (!enemies.Contains(enemy))
         {
             enemies.Add(enemy);
         }
     }
-    public void RemoveEnemy(GameObject enemy)// xóa Enemy khỏi List
+    public void RemoveEnemy(GameObject enemy)
     {
         if (enemies.Contains(enemy))
         {
@@ -264,76 +273,76 @@ public class Mage : MonoBehaviour
             if (enemies[i] == null)
                 enemies.Remove(enemies[i]);
         }
-    }// Xóa các obj null khỏi List
-    void OnMouseDown()// bật/tắt giao diện UI_info và obj upgrade
+    }
+    void OnMouseDown()
     {
-        SoundTower._instance.Click();
-        if (Mage_index < 3) // nếu các trụ là loại cấp thấp từ 0 đến 2
+        SoundTower.instance.Click();
+        if (mageIndex < 3)
         {
-            if (Interface == null) // Nếu giao diện nâng cấp chưa tồn tại thì Instance
+            if (mageInterface == null)
             {
-                Interface = Instantiate(Resources.Load("Interface/MageInterface" + Mage_index), transform.position, Quaternion.identity) as GameObject;
-                Interface.transform.parent = this.transform;
-                CurrentZone.SetActive(true);// hiện tầm đánh hiện tại
-                EnableUI_Infomation(); // hiển thị UI thông số của nhà Mage
-            }
-            else // Nếu đã tồn tại giao diện nâng cấp thì hủy
-            {
-                CurrentZone.SetActive(false); // tắt tầm đánh hiện tại
-                Destroy(Interface, 0.2f); // Hủy giao diện
-                _canvas.enabled = false; // tắt UI infomation của nhà Mage
-                _canvas.transform.GetChild(3).gameObject.SetActive(false);// tắt UI infomation của nhà Mage
-            }
-        }
-        else // nếu là nhà Mage cấp 3 hoặc 4
-        {
-            if (Interface == null)
-            {
-                Interface = Instantiate(Resources.Load("Interface/MageInterface" + Mage_index), transform.position, Quaternion.identity) as GameObject;
-                Interface.transform.parent = this.transform;
-                EnableUI_Infomation();// hiển thị UI_info 
+                mageInterface = Instantiate(Resources.Load("Interface/MageInterface" + mageIndex), transform.position, Quaternion.identity) as GameObject;
+                mageInterface.transform.parent = this.transform;
+                currentZone.SetActive(true);
+                EnableUI_Infomation();
             }
             else
             {
-                if (Interface.activeSelf == false) // Nếu giao diện bị Disactive thì bật nó lên
+                currentZone.SetActive(false);
+                Destroy(mageInterface, 0.2f);
+                canvas.enabled = false;
+                canvas.transform.GetChild(3).gameObject.SetActive(false);
+            }
+        }
+        else
+        {
+            if (mageInterface == null)
+            {
+                mageInterface = Instantiate(Resources.Load("Interface/MageInterface" + mageIndex), transform.position, Quaternion.identity) as GameObject;
+                mageInterface.transform.parent = this.transform;
+                EnableUI_Infomation();
+            }
+            else
+            {
+                if (mageInterface.activeSelf == false)
                 {
-                    Interface.SetActive(true);
+                    mageInterface.SetActive(true);
                     EnableUI_Infomation();
                 }
-                else // Nếu giao diện đang Active thì tắt nó đi
+                else
                 {
-                    Interface.SetActive(false);
-                    _canvas.enabled = false;
+                    mageInterface.SetActive(false);
+                    canvas.enabled = false;
                     GameObject.Find("Canvas_Tower").GetComponent<Canvas>().enabled = false;
-                    _canvas.transform.GetChild(3).gameObject.SetActive(false);
+                    canvas.transform.GetChild(3).gameObject.SetActive(false);
                 }
             }
         }
     }
-    public void ShowNextZone(bool turn)// Bật /tắt Range đánh tiêp theo
+    public void ShowNextZone(bool turn)
     {
-        NextZone.SetActive(turn);
-    } 
-    public void ShowCurrentZone(bool turn)// Bật /tắt Range đánh hiện tại
-    {
-        CurrentZone.SetActive(turn);
+        nextZone.SetActive(turn);
     }
-    private void EnableUI_Infomation()// Hiển thị UI_Infomation
+    public void ShowCurrentZone(bool turn)
     {
-        _canvas.enabled = true;
-        _canvas.transform.GetChild(0).gameObject.SetActive(false);
-        _canvas.transform.GetChild(1).gameObject.SetActive(false);
-        _canvas.transform.GetChild(2).gameObject.SetActive(false);
-        _canvas.transform.GetChild(3).gameObject.SetActive(true);
-        dametext.text = dame.ToString();
-        if (coldown <= 0.5) { Speedtext.text = "Very Fast"; }
-        else if (coldown > 0.5 && coldown < 1) { Speedtext.text = "Fast"; }
-        else if (coldown > 1 && coldown < 1.5) { Speedtext.text = "Medium"; }
-        else { Speedtext.text = "Slow"; }
-        if (Mage_index == 0) { rangetext.text = "Short"; }
-        else if (Mage_index == 1) { rangetext.text = "Average"; }
-        else if (Mage_index == 2) { rangetext.text = "Long"; }
-        else if (Mage_index == 3) { rangetext.text = "Great"; }
-        else { rangetext.text = "Great"; }
-    } 
+        currentZone.SetActive(turn);
+    }
+    private void EnableUI_Infomation()
+    {
+        canvas.enabled = true;
+        canvas.transform.GetChild(0).gameObject.SetActive(false);
+        canvas.transform.GetChild(1).gameObject.SetActive(false);
+        canvas.transform.GetChild(2).gameObject.SetActive(false);
+        canvas.transform.GetChild(3).gameObject.SetActive(true);
+        dameTxt.text = dame.ToString();
+        if (coolDown <= 0.5) { speedTxt.text = "Very Fast"; }
+        else if (coolDown > 0.5 && coolDown < 1) { speedTxt.text = "Fast"; }
+        else if (coolDown > 1 && coolDown < 1.5) { speedTxt.text = "Medium"; }
+        else { speedTxt.text = "Slow"; }
+        if (mageIndex == 0) { rangeTxt.text = "Short"; }
+        else if (mageIndex == 1) { rangeTxt.text = "Average"; }
+        else if (mageIndex == 2) { rangeTxt.text = "Long"; }
+        else if (mageIndex == 3) { rangeTxt.text = "Great"; }
+        else { rangeTxt.text = "Great"; }
+    }
 }

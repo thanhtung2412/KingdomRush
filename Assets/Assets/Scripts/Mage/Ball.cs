@@ -11,11 +11,9 @@ public class Ball : MonoBehaviour
     public float Speed = 1.5f;
     void Start()
     {
-        SoundTower._instance.MageBall();
+        SoundTower.instance.MageBall();
         if (target == null) { Destroy(gameObject); }
     }
-
-    // Update is called once per frame
     void Update()
     {
         if (target == null)

@@ -4,45 +4,42 @@ using UnityEngine;
 using UnityEngine.UI;
 
 public class Manager : MonoBehaviour
-{  
-    public static Manager _instance;
-	public int initCoin;
-    public GameObject _Interface;
-    private GameObject preInterface;
+{
+    public static Manager instance;
+    public int initCoin;
+    public GameObject faceTurret;
     public GameObject build;
     public Sprite[] sprite;
     public GameObject[] Tower;
-    public bool onclick { get; set; }
-
-    //------------MONEY-------------
+    public bool onClick { get; set; }
     public static int money;
     public Text _moneytext;
     public static int life;
     public Text lifeText;
-    //--------GamOver----
+
     public GameObject panel_Over;
     public GameObject panel_pause;
     public GameObject panel_option;
     public GameObject panel_win;
-    //----------Win Game---------
+
     public GameObject star1, star2, star3;
     public Animator _anim;
     public GameObject DeniedClick;
     public static bool isFinishing = false;
     void Awake()
     {
-        if (_instance == null)
-            _instance = this;
+        if (instance == null)
+            instance = this;
     }
-	void Start ()
+    void Start()
     {
-		money = initCoin;
+        money = initCoin;
         life = 20;
         _moneytext.text = money.ToString();
         lifeText.text = life.ToString();
 
     }
-    public void setcoin()
+    public void SetCoin()
     {
         _moneytext.text = money.ToString();
     }
@@ -65,7 +62,7 @@ public class Manager : MonoBehaviour
         DeniedClick.SetActive(true);
         panel_Over.SetActive(true);
         _anim.SetInteger("Change", 3);
-        Invoke("settimeslacezero", 1f);  
+        Invoke("SetTimeZero", 1f);
     }
     public void PauseGame()
     {
@@ -90,16 +87,17 @@ public class Manager : MonoBehaviour
     {
         _anim.SetInteger("Change", 2);
         yield return new WaitForSeconds(0.8f);
-         panel_option.SetActive(false);
+        panel_option.SetActive(false);
     }
     public void Option()
     {
         DeniedClick.SetActive(true);
         panel_option.SetActive(true);
         _anim.SetInteger("Change", 1);
-        Invoke("settimeslacezero", 1f);
+        Invoke("SetTimeZero", 1f);
     }
-    public void WinGame()// Hiện panel win game và đánh giá sao
+
+    public void WinGame()
     {
         DeniedClick.SetActive(true);
         PlayerPrefs.SetInt("Lock", SpawnLevel.level + 1);
@@ -109,7 +107,7 @@ public class Manager : MonoBehaviour
             PlayerPrefs.SetInt("Star" + SpawnLevel.level, 1);
             star1.SetActive(true);
         }
-        else if(life<10 && life >= 5)
+        else if (life < 10 && life >= 5)
         {
             PlayerPrefs.SetInt("Star" + SpawnLevel.level, 2);
             star1.SetActive(true);
@@ -123,11 +121,10 @@ public class Manager : MonoBehaviour
             star3.SetActive(true);
         }
         _anim.SetInteger("Change", 4);
-      //  Invoke("settimeslacezero", 1f);
     }
-	public void ShowInterface(Node node)
+    public void ShowInterface(Node node)
     {
-        foreach(Transform child in node.transform)
+        foreach (Transform child in node.transform)
         {
             if (child.transform.name == "Interface")
             {
@@ -140,14 +137,14 @@ public class Manager : MonoBehaviour
                 return;
             }
         }
-        GameObject Interface = Instantiate(_Interface, node.transform.position, Quaternion.identity);
+        GameObject Interface = Instantiate(faceTurret, node.transform.position, Quaternion.identity);
         Interface.name = "Interface";
         Interface.transform.parent = node.transform;
     }
     public void HideInterface()
     {
         GameObject preInterface = GameObject.Find("Interface");
-        if (preInterface!=null)
+        if (preInterface != null)
         {
             Destroy(preInterface.gameObject);
         }
@@ -156,37 +153,33 @@ public class Manager : MonoBehaviour
     }
     public void Build(string name, Vector3 node, GameObject obj)
     {
-        SoundTower._instance.Build();
-       GameObject _build= Instantiate(build,node, Quaternion.identity) as GameObject;
+        SoundTower.instance.Build();
+        GameObject _build = Instantiate(build, node, Quaternion.identity) as GameObject;
         _build.transform.parent = obj.transform.parent.transform.parent;
-        foreach(Sprite _sprite in sprite)
+        foreach (Sprite _sprite in sprite)
         {
-            if(_sprite.name==name)
+            if (_sprite.name == name)
             {
                 _build.GetComponent<SpriteRenderer>().sprite = _sprite;
             }
         }
     }
-    // Hien tower len taij vi tri cua Node, dong thoi Disactive Node di
-    public void ShowTower(string name, Vector3 node,GameObject obj)
+    public void ShowTower(string nameTower, Vector3 node, GameObject obj)
     {
-       // obj.SetActive(false);
-        foreach (GameObject child in Tower)
+        foreach (GameObject tower in Tower)
         {
-            if(child.gameObject.name==name)
+            if (tower.gameObject.name == nameTower)
             {
-                Instantiate(child, node, Quaternion.identity);
+                Instantiate(tower, node, Quaternion.identity);
             }
         }
-       Destroy(obj.gameObject);
-
-
+        Destroy(obj.gameObject);
     }
-    private void settimeslacezero()
+    private void SetTimeZero()
     {
         Time.timeScale = 0;
     }
-    private void settimescaleone()
+    private void SetTimeOne()
     {
         Time.timeScale = 1;
     }

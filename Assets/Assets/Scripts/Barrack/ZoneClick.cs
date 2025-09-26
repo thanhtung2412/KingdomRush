@@ -13,9 +13,9 @@ public class ZoneClick : MonoBehaviour {
         Point = transform.GetChild(0).gameObject;
      //   InvokeRepeating("SlowUpdate", 0, 0.2f);
         if (transform.parent.gameObject.GetComponent<Barrack>() != null)
-            flag = transform.parent.gameObject.GetComponent<Barrack>().Flag;
-        else if (transform.parent.gameObject.GetComponent<Mage_Golem>() != null)
-            flag = transform.parent.gameObject.GetComponent<Mage_Golem>().Flag;
+            flag = transform.parent.gameObject.GetComponent<Barrack>().flag;
+        else if (transform.parent.gameObject.GetComponent<MageGolem>() != null)
+            flag = transform.parent.gameObject.GetComponent<MageGolem>().Flag;
 
     }
 
@@ -38,7 +38,7 @@ public class ZoneClick : MonoBehaviour {
                 _knight.target.GetComponent<EnemyController>()._KnightToFight = null;
                 _knight.target = null;
                 _knight.allowMove = false;
-                _knight.MustReturn = true;
+                _knight.mustReturn = true;
             }
         }  
         gameObject.SetActive(false);

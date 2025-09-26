@@ -5,14 +5,14 @@ using UnityEngine;
 public class SpawnLevel : MonoBehaviour {
 
     public static int level;
-    public Transform[] _pos_Hero;
-    public GameObject[] HeroPref;
-    public static SpawnLevel _instace;
+    public Transform[] posHero;
+    public GameObject[] heroPref;
+    public static SpawnLevel instance;
     void Awake()
     {
-        if (_instace == null)
+        if (instance == null)
         {
-            _instace = this;
+            instance = this;
         }
     }
 	void Start ()
@@ -32,7 +32,7 @@ public class SpawnLevel : MonoBehaviour {
     IEnumerator ChooseHero(int time)
     {
         yield return new WaitForSeconds(time);
-        for (int i = 1; i <= HeroPref.Length; i++)
+        for (int i = 1; i <= heroPref.Length; i++)
         {
             if (PlayerPrefs.GetInt("Hero" + i) == 1)
             {
@@ -43,6 +43,6 @@ public class SpawnLevel : MonoBehaviour {
     }
     private void SpawnHero(int number)
     {
-        Instantiate(HeroPref[number - 1], _pos_Hero[level - 1].position, Quaternion.identity);
+        Instantiate(heroPref[number - 1], posHero[level - 1].position, Quaternion.identity);
     }
 }

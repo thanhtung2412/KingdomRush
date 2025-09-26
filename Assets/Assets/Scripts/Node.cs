@@ -6,7 +6,7 @@ public class Node : MonoBehaviour
 {
     private void OnMouseDown()
     {
-        SoundTower._instance.Click();
-        Manager._instance.ShowInterface(this);
+        SoundTower.instance.Click();
+        Manager.instance.ShowInterface(this);
     }
 }

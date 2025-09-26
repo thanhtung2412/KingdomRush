@@ -5,66 +5,65 @@ using UnityEngine.UI;
 
 public class Turret : MonoBehaviour
 {
-    private Vector3 nodeposition;
+    private Vector3 nodePosition;
     private Collider2D coll;
-    public Canvas UI_Interface = null;
-    public Text _text;
+    public Canvas uiInterface = null;
+    public Text text;
     public GameObject Zone = null;
     private int number = 0;
-    public Turret[] _turrets;
-    public bool waspick = false;
-    public bool allowclick = false;
+    public Turret[] turrets;
+    public bool wasPick = false;
+    public bool allowClick = false;
     private Vector3 offset = new Vector3(0, 0.5f, 0);
-    private bool wascall = false;
+    private bool wasCall = false;
 
-    private SpriteRenderer _sprite;
+    private SpriteRenderer sprite;
     public int cost = 10;
 
     void Start()
     {
-        _sprite = GetComponent<SpriteRenderer>();
-        allowclick = false;
-        _turrets = FindObjectsOfType<Turret>();
-        nodeposition = transform.parent.transform.position;
+        sprite = GetComponent<SpriteRenderer>();
+        allowClick = false;
+        turrets = FindObjectsOfType<Turret>();
+        nodePosition = transform.parent.transform.position;
         coll = GetComponent<Collider2D>();
-        UI_Interface = GameObject.Find("Canvas_Tower").GetComponent<Canvas>();
-        _text = UI_Interface.transform.GetChild(0).transform.GetChild(0).transform.GetComponent<Text>();
+        uiInterface = GameObject.Find("Canvas_Tower").GetComponent<Canvas>();
+        text = uiInterface.transform.GetChild(0).transform.GetChild(0).transform.GetComponent<Text>();
         InvokeRepeating("CheckEnoughMoney", 0f, 0.5f);
     }
-    void setonclicktrue()
+    void SetOnClickTrue()
     {
-        allowclick = true;
-        wascall = false;
+        allowClick = true;
+        wasCall = false;
     }
     private void Update()
     {
-        if (allowclick == false && !wascall)
+        if (allowClick == false && !wasCall)
         {
-            wascall = true;
-            Invoke("setonclicktrue", 0.1f);
+            wasCall = true;
+            Invoke("SetOnClickTrue", 0.1f);
         }
         RaycastHit2D hit = Physics2D.Raycast(Camera.main.ScreenPointToRay(Input.mousePosition).origin, Vector3.zero);
-        if (hit.collider != null) // nếu bắt đc va chạm
+        if (hit.collider != null)
         {
-            if (hit.collider == coll) // Nếu chuột đang chỉ là chính obj thì waspick = true
+            if (hit.collider == coll)
             {
-                waspick = true;
+                wasPick = true;
             }
-            else // Nếu con chỉ chuột đang va chạm với 1 obj khác 
+            else
             {
-                waspick = false;
-                if (Input.GetMouseButtonDown(0) && allowclick == true)
+                wasPick = false;
+                if (Input.GetMouseButtonDown(0) && allowClick == true)
                 {
                     Invoke("Check", 0.1f);
                 }
             }
-
         }
         else
         {
             if (Input.GetMouseButtonDown(0))
             {
-                waspick = false;
+                wasPick = false;
                 number = 0;
                 HideUI();
                 Destroy(transform.parent.gameObject, 0.1f);
@@ -73,14 +72,13 @@ public class Turret : MonoBehaviour
     }
     private void Check()
     {
-        _turrets = FindObjectsOfType<Turret>();
-        if (!_turrets[0].waspick && !_turrets[1].waspick && !_turrets[2].waspick && !_turrets[3].waspick) 
+        turrets = FindObjectsOfType<Turret>();
+        if (!turrets[0].wasPick && !turrets[1].wasPick && !turrets[2].wasPick && !turrets[3].wasPick)
         {
 
             HideUI();
             number = 0;
             Destroy(transform.parent.gameObject, 0.1f);
-
         }
         else
         {
@@ -93,68 +91,70 @@ public class Turret : MonoBehaviour
     }
     private void HideUI()
     {
-        if (UI_Interface.isActiveAndEnabled == true)
+        if (uiInterface.isActiveAndEnabled == true)
         {
-            UI_Interface.enabled = false;
+            uiInterface.enabled = false;
         }
-        if (Zone != null) 
+        if (Zone != null)
         {
             Destroy(Zone);
         }
     }
     private void OnMouseDown()
     {
-        waspick = true;
-        SoundTower._instance.Click();
-        if (cost > Manager.money) { return; }
+        wasPick = true;
+        SoundTower.instance.Click();
+        if (cost > Manager.money)
+        {
+            return;
+        }
         number++;
         ShowZone();
-        Show_UI_Text();
+        ShowUiText();
         if (number >= 2)
         {
             HideUI();
             Manager.money -= cost;
-            Manager._instance.setcoin();
+            Manager.instance.SetCoin();
             number = 0;
             BuildTower();
         }
-
     }
-    private void Show_UI_Text()
+    private void ShowUiText()
     {
-        if (UI_Interface.isActiveAndEnabled == false) 
+        if (uiInterface.isActiveAndEnabled == false)
         {
-            UI_Interface.enabled = true;
-            UI_Interface.transform.position = transform.position + offset;
+            uiInterface.enabled = true;
+            uiInterface.transform.position = transform.position + offset;
 
             if (this.transform.name == "Barrack")
             {
-                _text.text = "Nha Barrack";
+                text.text = "Nha Barrack";
             }
             else if (this.transform.name == "Mage")
             {
-                _text.text = "Nha Mage";
+                text.text = "Nha Mage";
             }
             if (this.transform.name == "Cannon")
             {
-                _text.text = "Nha Cannon";
+                text.text = "Nha Cannon";
             }
             if (this.transform.name == "Archer")
             {
-                _text.text = "Nha Archer";
+                text.text = "Nha Archer";
             }
         }
         else
         {
-            if (UI_Interface.transform.position == transform.position + offset)
+            if (uiInterface.transform.position == transform.position + offset)
             {
-                UI_Interface.enabled = false;
+                uiInterface.enabled = false;
             }
 
             else
             {
-                UI_Interface.enabled = true;
-                UI_Interface.transform.position = transform.position + offset;
+                uiInterface.enabled = true;
+                uiInterface.transform.position = transform.position + offset;
             }
         }
     }
@@ -177,7 +177,6 @@ public class Turret : MonoBehaviour
                 Zone = Instantiate(Resources.Load("Archer/Zone0"), transform.parent.transform.parent.transform.position, Quaternion.identity) as GameObject;
                 Zone.transform.parent = transform;
             }
-
             else
                 Destroy(Zone);
         }
@@ -203,25 +202,25 @@ public class Turret : MonoBehaviour
             else
                 Destroy(Zone);
         }
-    } 
+    }
     private void BuildTower()
     {
         transform.parent.transform.parent.GetComponent<Collider2D>().enabled = false;
         if (this.transform.name == "Barrack")
         {
-            Manager._instance.Build("BarrackBuild", nodeposition, this.gameObject);
+            Manager.instance.Build("BarrackBuild", nodePosition, this.gameObject);
         }
         else if (this.transform.name == "Mage")
         {
-            Manager._instance.Build("MageBuild", nodeposition, this.gameObject);
+            Manager.instance.Build("MageBuild", nodePosition, this.gameObject);
         }
         else if (this.transform.name == "Cannon")
         {
-            Manager._instance.Build("CannonBuild", nodeposition, this.gameObject);
+            Manager.instance.Build("CannonBuild", nodePosition, this.gameObject);
         }
         else if (this.transform.name == "Archer")
         {
-            Manager._instance.Build("ArcherBuild", nodeposition, this.gameObject);
+            Manager.instance.Build("ArcherBuild", nodePosition, this.gameObject);
         }
         Destroy(transform.parent.gameObject);
     }
@@ -229,11 +228,11 @@ public class Turret : MonoBehaviour
     {
         if (Manager.money >= cost)
         {
-            _sprite.color = Color.white;
+            sprite.color = Color.white;
         }
         else
         {
-            _sprite.color = Color.grey;
+            sprite.color = Color.grey;
         }
     }
 

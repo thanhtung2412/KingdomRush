@@ -2,14 +2,14 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class Flag : MonoBehaviour {
-
+public class Flag : MonoBehaviour
+{
     private GameObject Zone;
-	void Start ()
+    void Start()
     {
         Zone = transform.parent.transform.parent.transform.Find("Zone").gameObject;
-	}
-	
+    }
+
     void OnMouseDown()
     {
         if (Zone.activeSelf == false)

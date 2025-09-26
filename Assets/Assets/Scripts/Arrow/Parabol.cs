@@ -2,24 +2,20 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class Parabol : MonoBehaviour
+public class Parabol : GameUnit
 {
     public bool isArrow;
     public GameObject partical;
     private GameObject _partical;
-    public GameObject top_arrow; 
+    public GameObject top_arrow;
     public GameObject target;
     public int accuracy_mode = 1;
-    public float maxLaunch = 4f; 
+    public float maxLaunch = 4f;
     private bool sw = false;
     private bool actived = false;
     public Vector3 latePos = new Vector3(0, 0, 0);
-    [Header("Properties boom")]
-    public bool isBoom;
-    public GameObject boom;
 
-    public int Dame { get; set; }
-    private Bullet_Arrow _bulletArrow;
+    public int Dame;
 
     public float lifeTime = 3f;
     public float speed = 0.5f;
@@ -33,16 +29,13 @@ public class Parabol : MonoBehaviour
     private Vector2 myPreviousPosition;
     private float counter;
     private SpriteRenderer sprite;
-    private Rigidbody2D _rigid;
+    private Rigidbody2D rigid;
     void Start()
     {
-        _rigid = GetComponent<Rigidbody2D>();
+        rigid = GetComponent<Rigidbody2D>();
         sprite = GetComponent<SpriteRenderer>();
         sprite.enabled = false;
-        if (GetComponent<Bullet_Arrow>() != null)
-        {
-            _bulletArrow = GetComponent<Bullet_Arrow>();
-        }
+   
         if (partical != null)
         {
             _partical = Instantiate(partical, transform.position, Quaternion.identity);
@@ -61,10 +54,7 @@ public class Parabol : MonoBehaviour
         {
             aimPoint = target.transform.position;
         }
-        //_enemy = target.GetComponent<EnemyController>();
-
         originPoint = myVirtualPosition = myPreviousPosition = transform.position;
-
     }
     void OnTriggerEnter2D(Collider2D coll)
     {
@@ -72,7 +62,7 @@ public class Parabol : MonoBehaviour
         {
             TurnOnTopArrow();
             StopFalling();
-            Invoke("onDestroy", 0.5f);
+            Invoke("OnDespawn", 0.5f);
         }
     }
     private void StopFalling()
@@ -119,7 +109,7 @@ public class Parabol : MonoBehaviour
         if (target != null)
         {
             latePos = target.transform.position;
-            if (actived == false) 
+            if (actived == false)
             {
                 actived = true;
                 PreLaunch();
@@ -128,19 +118,55 @@ public class Parabol : MonoBehaviour
             {
                 if (sw == true)
                 {
-                    if (_rigid.isKinematic == false)
+                    if (rigid.isKinematic == false)
                     {
                         Move();
-                    }                
+                    }
                 }
             }
         }
         else
         {
-            find_erro();
+            FindErro();
         }
     }
-    void onDestroy()
+    public void Init(GameObject target, int dame, float launchForce, bool isArrow = true)
+    {
+        this.target = target;
+        this.Dame = dame;
+        this.maxLaunch = launchForce;
+        this.isArrow = isArrow;
+
+        actived = false;
+        sw = true;
+
+        if (rigid == null) rigid = GetComponent<Rigidbody2D>();
+        rigid.velocity = Vector2.zero;
+        rigid.angularVelocity = 0f;
+        rigid.bodyType = RigidbodyType2D.Dynamic;
+        rigid.isKinematic = true;
+
+        if (sprite == null) sprite = GetComponent<SpriteRenderer>();
+        sprite.enabled = true;
+
+        originPoint = myVirtualPosition = myPreviousPosition = transform.position;
+
+        if (partical != null && _partical == null)
+        {
+            _partical = Instantiate(partical, transform.position, Quaternion.identity);
+            if (_partical.GetComponent<Explosion>() != null)
+            {
+                _partical.GetComponent<Explosion>().dame = Dame;
+            }
+            _partical.SetActive(false);
+        }
+
+        if (this.target == null)
+        {
+            Invoke(nameof(OnDespawn), 0.1f);
+        }
+    }
+    void OnDespawn()
     {
         Destroy(gameObject);
     }
@@ -149,7 +175,7 @@ public class Parabol : MonoBehaviour
         if (top_arrow != null)
         {
             top_arrow.SetActive(true);
-        }   
+        }
     }
     private void PreLaunch()
     {
@@ -162,15 +188,15 @@ public class Parabol : MonoBehaviour
         float fireAngle = 1.57075f - (float)(Mathf.Atan((Mathf.Pow(maxLaunch, 2f) + Mathf.Sqrt(Mathf.Pow(maxLaunch, 4f) - 9.8f * (9.8f * Mathf.Pow(xDistance, 2f) + 2f * yDistance * Mathf.Pow(maxLaunch, 2f)))) / (9.8f * xDistance)));
         float xSpeed = (float)Mathf.Sin(fireAngle) * maxLaunch;
         float ySpeed = (float)Mathf.Cos(fireAngle) * maxLaunch;
-        if ((xTarget - xCurrent) < 0f) { xSpeed = -xSpeed; }            
-        Calculation(ySpeed);                                           
+        if ((xTarget - xCurrent) < 0f) { xSpeed = -xSpeed; }
+        Calculation(ySpeed);
         sw = true;
     }
     private void Calculation(float speedy)
     {
-        next_position(Time.time % ((speedy / 9.81f) * 2));
+        NextPosition(Time.time % ((speedy / 9.81f) * 2));
     }
-    private void next_position(float airtime)
+    private void NextPosition(float airtime)
     {
         float xTarget = target.transform.position.x;
         float yTarget = target.transform.position.y;
@@ -188,7 +214,7 @@ public class Parabol : MonoBehaviour
         float fireAngle = 1.57075f - (float)(Mathf.Atan((Mathf.Pow(maxLaunch, 2f) + Mathf.Sqrt(Mathf.Pow(maxLaunch, 4f) - 9.8f * (9.8f * Mathf.Pow(xDistance, 2f) + 2f * yDistance * Mathf.Pow(maxLaunch, 2f)))) / (9.8f * xDistance)));
         float xSpeed = (float)Mathf.Sin(fireAngle) * maxLaunch;
         float ySpeed = (float)Mathf.Cos(fireAngle) * maxLaunch;
-        if ((xTarget - xCurrent) < 0f) { xSpeed = -xSpeed; }          
+        if ((xTarget - xCurrent) < 0f) { xSpeed = -xSpeed; }
         if (!float.IsNaN(xSpeed) && !float.IsNaN(ySpeed))
         {
             GetComponent<Rigidbody2D>().velocity = new Vector3(xSpeed, ySpeed, 0f);
@@ -199,7 +225,7 @@ public class Parabol : MonoBehaviour
             PreLaunch();
         }
     }
-    private void simulateRotation()
+    private void SimulatedRotation()
     {
         Vector3 velocity = GetComponent<Rigidbody2D>().velocity;
         float angle = Mathf.Atan2(velocity.y, velocity.x) * Mathf.Rad2Deg;
@@ -211,7 +237,7 @@ public class Parabol : MonoBehaviour
         newRotation.w = Mathf.LerpAngle(newRotation.w, tempRotation.w, 1000000);
         this.gameObject.transform.rotation = newRotation;
     }
-    private void find_erro()
+    private void FindErro()
     {
         if (target != null)
         {
@@ -222,7 +248,7 @@ public class Parabol : MonoBehaviour
                 GetComponent<Rigidbody2D>().isKinematic = true;
                 GetComponent<Collider2D>().enabled = false;
                 this.gameObject.transform.localEulerAngles = rotation;
-                Invoke("onDestroy", 1f);
+                Invoke("OnDespawn", 1f);
             }
         }
         else
@@ -231,7 +257,7 @@ public class Parabol : MonoBehaviour
             {
                 if (GetComponent<Rigidbody2D>().bodyType != RigidbodyType2D.Static)
                 {
-                     simulateRotation();
+                    SimulatedRotation();
                 }
                 transform.position = Vector2.MoveTowards(transform.position, latePos, Time.deltaTime * accuracy_mode);
                 if (GetComponent<Rigidbody2D>().velocity.y < 0)
@@ -242,31 +268,7 @@ public class Parabol : MonoBehaviour
 
         }
     }
-    private void isFalling()
-    {
-        if (this.transform.position.y < target.transform.position.y) 
-        {
-            GetComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Static;
-            if (isBoom)
-            {
-                Boom_Explosion();
-            }
-        }
-        float auxv = 0f; 
-        float speedy = target.GetComponent<Rigidbody2D>().velocity.y;
-        float speedx = target.GetComponent<Rigidbody2D>().velocity.x;
-        if (Mathf.Sqrt(speedy * speedy) > Mathf.Sqrt(speedx * speedx))
-        {
-            auxv = speedy;
-        }
-        else
-        {
-            auxv = speedx;
-        }
 
-        if (auxv < 0) { auxv = -auxv; } 
-        find_erro();
-    }
     private void isFallingNoTarget()
     {
         if (this.transform.position.y < latePos.y)
@@ -274,21 +276,14 @@ public class Parabol : MonoBehaviour
             if (!isArrow)
             {
                 InstancePartical();
-                Invoke("onDestroy", 0.3f);
+                Invoke("OnDespawn", 0.3f);
             }
-            Invoke("onDestroy", 0.5f); 
+            Invoke("OnDespawn", 0.5f);
             int _random = Random.Range(-100, -80);
-            transform.rotation = Quaternion.Euler(0,0,_random);
+            transform.rotation = Quaternion.Euler(0, 0, _random);
             GetComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Static;
             GetComponent<Collider2D>().enabled = false;
         }
-    }
-    private void Boom_Explosion()
-    {
-        InstancePartical();
-        GameObject _boom = Instantiate(boom, transform.position, Quaternion.identity);
-        _boom.GetComponent<Boom_Explosion>().dame = Dame;
-        onDestroy();
     }
     private void Move()
     {
@@ -299,7 +294,7 @@ public class Parabol : MonoBehaviour
             aimPoint = target.transform.position;
         }
         Vector2 originDistance = aimPoint - originPoint;
-        Vector2 distanceToAim = aimPoint - (Vector2)myVirtualPosition; 
+        Vector2 distanceToAim = aimPoint - (Vector2)myVirtualPosition;
         myVirtualPosition = Vector2.Lerp(originPoint, aimPoint, counter * speed / originDistance.magnitude);
         transform.position = AddBallisticOffset(originDistance.magnitude, distanceToAim.magnitude);
         LookAtDirection2D((Vector2)transform.position - myPreviousPosition);

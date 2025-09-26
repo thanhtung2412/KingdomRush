@@ -31,7 +31,7 @@ public class Lighting : MonoBehaviour
         _anim = GetComponent<Animator>();
         int layer = Mathf.Clamp(Mathf.Abs(50 - Mathf.RoundToInt((transform.position.y - 1) * 15)), 1, 150);
         GetComponent<SpriteRenderer>().sortingOrder = layer;
-        SoundTower._instance.CannonTower();
+        SoundTower.instance.CannonTower();
     }
     void Update()
     {
@@ -42,46 +42,42 @@ public class Lighting : MonoBehaviour
             {
                 isShooting = true;
                 Invoke("SetShootingFalse", cowdown);
-                //  Invoke("Shoot", 0.5f);
                 _anim.SetTrigger("Fire");
             }
         }
     }
-    #region tim Enemy gan nhat
-    public void FindNearEnemy()// Add các Enemy gần nhất vào trong List NearestEnemies
+    public void FindNearEnemy()
     {
-
-        for(int j = 0; j < enemies2.Count; j++)
+        for (int j = 0; j < enemies2.Count; j++)
         {
             enemies2.RemoveAt(j);
         }
-        // sao chep List enemies vao List enemies2
-        for(int i = 0; i < enemies.Count;i++)
+        for (int i = 0; i < enemies.Count; i++)
         {
             if (!enemies2.Contains(enemies[i]))
             {
                 enemies2.Add(enemies[i]);
             }
         }
-        target = enemies2[0];// gán mục tiêu là Enemy đầu tiên trong List
+        target = enemies2[0];
         nearTarget = target;
-        enemies2.RemoveAt(0);// XÓa Enemy đc chọn ra khỏi List
-        enemyNearest.Add(target);//
-        if (levelLight == 1) { numberTime = 3; } // =3 la nhay 4 muc tieu
-        else if (levelLight == 2) { numberTime = 4; } // =4 la nhay 5 muc tieu
+        enemies2.RemoveAt(0);
+        enemyNearest.Add(target);
+        if (levelLight == 1) { numberTime = 3; }
+        else if (levelLight == 2) { numberTime = 4; }
 
         if (numberTime > 0)
         {
             for (int i = 1; i < numberTime; i++)
             {
                 number = 100;
-                FindInEnemies2();// tìm Enemy gần nhất ở trong List Enemies2
+                FindInEnemies2();
                 if (enemies2.Count > 0)
                 {
-                    if (!enemyNearest.Contains(nearTarget))// thêm Enemy gần nhất trong List Enemies2 vào List EnemyNearest
+                    if (!enemyNearest.Contains(nearTarget))
                     {
                         enemyNearest.Add(nearTarget);
-                        enemies2.Remove(nearTarget); // Xoa enemy gan nhat voi target ra khoi List 2
+                        enemies2.Remove(nearTarget);
                     }
                     else
                     {
@@ -91,22 +87,20 @@ public class Lighting : MonoBehaviour
                 }
             }
         }
-       // print("SO luong tia set la: =" + enemyNearest.Count);
     }
-    private void FindInEnemies2()// tìm Enemy gần với trụ nhất trong List Enemies2
+    private void FindInEnemies2()
     {
         RemoveNull();
         float nearestDistance = 1f;
-        if (enemies2.Count > 0)// Tìm enemy gần nhất ở trong List Enemies2
+        if (enemies2.Count > 0)
         {
             for (int i = 0; i < enemies2.Count; i++)
             {
-                // float distance = Vector3.Distance(enemies[0].transform.position, enemies2[i].transform.position);
                 float distance = Vector2.Distance(nearTarget.transform.position, enemies2[i].transform.position);
                 if (distance < nearestDistance)
                 {
                     nearestDistance = distance;
-                    number = i;                  
+                    number = i;
                 }
             }
             if (number != 100)
@@ -115,7 +109,6 @@ public class Lighting : MonoBehaviour
             }
         }
     }
-    #endregion
     public void AddEnemy(GameObject enemy)
     {
         if (!enemies.Contains(enemy))
@@ -160,10 +153,10 @@ public class Lighting : MonoBehaviour
     {
         isShooting = false;
     }
-    public void InStance_Light1()  
+    public void InStance_Light1()
     {
-        SoundTower._instance.Light();
-        InStance_Light2(target, pos); 
+        SoundTower.instance.Light();
+        InStance_Light2(target, pos);
         if (isAreaLight)
         {
             if (levelArea == 1) { Area_Dame = Area_dame1; }

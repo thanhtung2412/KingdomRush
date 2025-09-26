@@ -63,14 +63,13 @@ public class Sell : MonoBehaviour
 
     void OnMouseDown()
     {
-
         Instantiate(Resources.Load("Node"), transform.parent.transform.position, Quaternion.identity);
         Gold_text.SetActive(true);
         Gold_text.GetComponent<Text>().text = "+ " + Gold.ToString();
         Gold_text.transform.position = new Vector2(transform.parent.transform.parent.transform.position.x, transform.parent.transform.parent.transform.position.y + 1f);
         Manager.money += Gold;
-        Manager._instance.setcoin();
-        SoundTower._instance.Sell();
+        Manager.instance.SetCoin();
+        SoundTower.instance.Sell();
         Destroy(transform.parent.transform.parent.gameObject);
     }
 
